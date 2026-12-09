@@ -2189,7 +2189,7 @@ let overlay=null,body=null,footer=null,heading=null,scope='all',count='10',reque
 function stopAudio(){if(utterance){utterance.onend=utterance.onerror=null;utterance=null;try{window.abCancelAudio();}catch(e){}}}function speak(text){stopAudio();try{const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=window.abAudioRate();utterance=u;u.onend=u.onerror=()=>{if(utterance===u)utterance=null;};window.abSpeak(u);}catch(e){utterance=null;}}
 function close(){if(micCancel)micCancel();stopAudio();body?.querySelectorAll('img').forEach(im=>window.abReleaseImage?.(im));session=null;overlay?.remove();overlay=body=footer=heading=null;}
 function render(title){if(micCancel)micCancel();stopAudio();body.querySelectorAll('img').forEach(im=>window.abReleaseImage?.(im));heading.textContent=title;delete body.dataset.reviewPage;body.replaceChildren();footer.replaceChildren();body.scrollTop=0;}
-function overview(){session=null;render('المراجعة الذكية');body.dataset.reviewPage='overview';const all=catalog(),a=all.filter(x=>inScope(x,scope)),due=a.filter(x=>records[x.id]&&records[x.id].due<=Date.now()),err=a.filter(x=>records[x.id]?.wrong>0),fav=a.filter(x=>x.favorite);el(body,'p','مراجعة تتكيف مع مستواك.','abr-note');const select=el(body,'select');select.setAttribute('aria-label','القسم');for(const [v,t] of [['all','جميع الأقسام'],['verbs','الأفعال'],['adj','الصفات'],['irregular','الأفعال الشاذة'],['conversations','كل المحادثات'],...CV_DATA.map(c=>['cv:'+c.en,c.name])])select.add(new Option(t,v));select.value=scope;select.onchange=()=>{scope=select.value;overview();};const controls=el(body,'div','','abr-settings');const addSelect=(title,entries,value,change)=>{const l=el(controls,'label',title);const s=el(l,'select');s.setAttribute('aria-label',title);for(const [v,t] of entries)s.add(new Option(t,v));s.value=value;s.onchange=()=>change(s.value);};addSelect('عدد الأسئلة',[['10','10 أسئلة'],['20','20 سؤالًا'],['30','30 سؤالًا'],['all','الكل (المتاح)']],count,v=>count=v);addSelect('المهارة',[['mixed','ذكية متنوعة'],...Object.entries(skills)],requested,v=>requested=v);const grid=el(body,'div','','abr-stats');for(const [n,t] of [[due.length,'مستحقة الآن'],[err.length,'سجل الأخطاء'],[fav.length,'كلمات صعبة'],[a.filter(x=>state(x)==='متقن').length,'متقنة']]){let c=el(grid,'div');el(c,'strong',String(n));el(c,'span',t);}const levels=el(body,'div','','abr-levels');for(const t of ['جديد','قيد التعلم','يحتاج مراجعة','متقن']){const row=el(levels,'div');el(row,'span',t);el(row,'b',String(a.filter(x=>state(x)===t).length));}const group=el(body,'div','','abr-menu');for(const [mode,title,desc] of [['daily','📅 المراجعة اليومية','المستحقة ثم الجديد'],['custom','🎯 اختبار مخصص','حسب نقاط ضعفك'],['favorites','⭐ الكلمات الصعبة','المحفوظة بالنجمة'],['errors','🔁 مراجعة الأخطاء','العناصر غير المتقنة']]){const b=button(group,title,()=>start(mode),mode==='daily');b.append(el(document.createElement('div'),'small',desc));}button(footer,'سجل الأخطاء',()=>list('errors'));button(footer,'مستويات الإتقان',()=>list('levels'));el(body,'p',storageOK?'التقدم محفوظ على جهازك؛ يُفقد عند مسح بيانات الموقع.':'تعذر الحفظ على الجهاز؛ تقدم هذه الزيارة مؤقت.','abr-note');}
+function overview(){session=null;delete overlay.dataset.ab6241Origin;render('المراجعة الذكية');body.dataset.reviewPage='overview';const all=catalog(),a=all.filter(x=>inScope(x,scope)),due=a.filter(x=>records[x.id]&&records[x.id].due<=Date.now()),err=a.filter(x=>records[x.id]?.wrong>0),fav=a.filter(x=>x.favorite);el(body,'p','مراجعة تتكيف مع مستواك.','abr-note');const select=el(body,'select');select.setAttribute('aria-label','القسم');for(const [v,t] of [['all','جميع الأقسام'],['verbs','الأفعال'],['adj','الصفات'],['irregular','الأفعال الشاذة'],['conversations','كل المحادثات'],...CV_DATA.map(c=>['cv:'+c.en,c.name])])select.add(new Option(t,v));select.value=scope;select.onchange=()=>{scope=select.value;overview();};const controls=el(body,'div','','abr-settings');const addSelect=(title,entries,value,change)=>{const l=el(controls,'label',title);const s=el(l,'select');s.setAttribute('aria-label',title);for(const [v,t] of entries)s.add(new Option(t,v));s.value=value;s.onchange=()=>change(s.value);};addSelect('عدد الأسئلة',[['10','10 أسئلة'],['20','20 سؤالًا'],['30','30 سؤالًا'],['all','الكل (المتاح)']],count,v=>count=v);addSelect('المهارة',[['mixed','ذكية متنوعة'],...Object.entries(skills)],requested,v=>requested=v);const grid=el(body,'div','','abr-stats');for(const [n,t] of [[due.length,'مستحقة الآن'],[err.length,'سجل الأخطاء'],[fav.length,'كلمات صعبة'],[a.filter(x=>state(x)==='متقن').length,'متقنة']]){let c=el(grid,'div');el(c,'strong',String(n));el(c,'span',t);}const levels=el(body,'div','','abr-levels');for(const t of ['جديد','قيد التعلم','يحتاج مراجعة','متقن']){const row=el(levels,'div');el(row,'span',t);el(row,'b',String(a.filter(x=>state(x)===t).length));}const group=el(body,'div','','abr-menu');for(const [mode,title,desc] of [['daily','📅 المراجعة اليومية','المستحقة ثم الجديد'],['custom','🎯 اختبار مخصص','حسب نقاط ضعفك'],['favorites','⭐ الكلمات الصعبة','المحفوظة بالنجمة'],['errors','🔁 مراجعة الأخطاء','العناصر غير المتقنة']]){const b=button(group,title,()=>start(mode),mode==='daily');b.append(el(document.createElement('div'),'small',desc));}button(footer,'سجل الأخطاء',()=>list('errors'));button(footer,'مستويات الإتقان',()=>list('levels'));el(body,'p',storageOK?'التقدم محفوظ على جهازك؛ يُفقد عند مسح بيانات الموقع.':'تعذر الحفظ على الجهاز؛ تقدم هذه الزيارة مؤقت.','abr-note');}
 function list(mode,page=0){render(mode==='errors'?'سجل الأخطاء':'مستويات الإتقان');body.dataset.reviewPage='list';const a=catalog().filter(x=>inScope(x,scope)).filter(x=>mode==='errors'?records[x.id]?.wrong>0:!!records[x.id]).sort((a,b)=>(records[b.id]?.last||0)-(records[a.id]?.last||0));const size=1,total=Math.max(1,Math.ceil(a.length/size));page=Math.max(0,Math.min(page,total-1));el(body,'p',`${a.length} عنصر · صفحة ${page+1} / ${total}`,'abr-note');if(!a.length)el(body,'p','لا توجد نتائج مسجلة بعد. ابدأ التعلم أو الاختبارات.','abr-note');for(const x of a.slice(page*size,(page+1)*size)){const r=records[x.id],c=el(body,'div','','abr-entry');const en=el(c,'strong',x.en);en.dir='ltr';el(c,'p',x.ar);el(c,'small',label(x)+' · '+state(x)+' · '+r.wrong+' أخطاء / '+r.ok+' صحيحة');const weak=Object.entries(r.skills||{}).filter(([k,v])=>v.failed);if(weak.length)el(c,'small','مهارات تحتاج مراجعة: '+weak.map(([k])=>skills[k]).join('، '));if(r.due>Date.now())el(c,'small','المراجعة: '+new Date(r.due).toLocaleDateString('ar-SA'));button(c,'راجع الآن',()=>begin([x]),true);}const nav=el(body,'div','','abr-review-pager');button(nav,'السابق',()=>list(mode,page-1)).disabled=page===0;button(nav,'التالي',()=>list(mode,page+1)).disabled=page===total-1;button(footer,'رجوع',overview);}
 function start(mode){const xs=choose(catalog(),mode,scope,Date.now(),count,requested);if(!xs.length){render('المراجعة الذكية');el(body,'p',mode==='daily'?'أحسنت! لا توجد مراجعات مستحقة الآن. يمكنك مراجعة الكلمات الصعبة أو الانتظار حتى موعد المراجعة.':'لا توجد عناصر مناسبة الآن. جرّب قسمًا آخر أو أكمل الاختبارات أولًا.','abr-note');button(footer,'رجوع',overview,true);return;}begin(xs);}
 function begin(xs,assigned={},irChoice=false){session={items:xs,pos:0,results:[],all:catalog(),used:{},assigned,requested,irChoice};question();}
@@ -2247,7 +2247,7 @@ function allSkillSuccess(k){return catalog().filter(x=>records[x.id]?.skills?.[k
 window.abAchievementsOpen=achOpen;
 window.abAchievementsTest={stats:achStats,day:achDay,shift:achDateShift};
 
-window.abIrQuiz=function(ids,form,skill,num){scope='irregular';requested=skill==='choice'?'fill':skill;const a=catalog().filter(x=>x.scope==='irregular'&&ids.includes(x.ir)&&(form==='all'||String(x.irForm)===form));const ranked=choose(a,'custom','irregular',Date.now(),'all',requested);const eligible=a.filter(x=>requested==='mixed'||available(x).includes(requested));const pool=[...new Map([...ranked,...abQuizShuffle(eligible)].map(x=>[x.id,x])).values()];const xs=num==='all'?pool:pool.slice(0,Number(num)||10);if(!xs.length)return;open();begin(xs,{},skill==='choice'?'choice':skill==='fill'?'typing':false);};
+window.abIrQuiz=function(ids,form,skill,num){scope='irregular';requested=skill==='choice'?'fill':skill;const a=catalog().filter(x=>x.scope==='irregular'&&ids.includes(x.ir)&&(form==='all'||String(x.irForm)===form));const ranked=choose(a,'custom','irregular',Date.now(),'all',requested);const eligible=a.filter(x=>requested==='mixed'||available(x).includes(requested));const pool=[...new Map([...ranked,...abQuizShuffle(eligible)].map(x=>[x.id,x])).values()];const xs=num==='all'?pool:pool.slice(0,Number(num)||10);if(!xs.length)return;open();overlay.dataset.ab6241Origin='irregular';begin(xs,{},skill==='choice'?'choice':skill==='fill'?'typing':false);};
 window.abReviewOpen=open;function pauseReview(){if(micCancel)micCancel();stopAudio();}window.addEventListener('pagehide',pauseReview);document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseReview();});
 const grid=$('home-view')?.querySelector('main .grid');if(grid){const launch=el(grid,'button','🧠 المراجعة الذكية','abr-launch');launch.type='button';launch.onclick=open;const a=el(grid,'button','🏆 إنجازاتي','abr-launch ach-launch');a.type='button';a.onclick=achOpen;}
 window.abReviewTest={catalog,state,choose,record,key,selectSkill,available,difficulty,optionsFor,get records(){return records;}};
@@ -3446,3 +3446,92 @@ let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);
 })();
 
 </script>
+
+<style id="ab-v6241-color-system">
+/* V6.2.4.1: presentation only. No changes to lessons, media or storage. */
+#learning-app{--w-accent:#4568C4;--w-deep:#304F9D;--w-soft:#EAF0FF;--w-mid:#DCE6FF;--w-border:#C9D6F3;--w-canvas:#F7F9FE}
+#learning-app[data-ab624-category=adjectives]{--w-accent:#327D60;--w-deep:#235C47;--w-soft:#E8F5EE;--w-mid:#DDF0E5;--w-border:#CBE3D7;--w-canvas:#F7FBF8}
+#ab-ir-view,#abr-view[data-ab6241-origin=irregular]{--ir-accent:#98642B;--ir-deep:#74491E;--ir-soft:#FCF3E5;--ir-mid:#F2E4CD;--ir-border:#E5D1B4;--ir-canvas:#FBF8F3}
+#learning-app{background:var(--w-canvas)!important;color:#243047}
+#learning-app header,#learning-app #student-view{background:var(--w-canvas)!important}
+#learning-app header{border-color:var(--w-border)!important}
+#learning-app #app-title,#learning-app #ab-word-back{color:var(--w-deep)!important}
+#learning-app #ab-word-back,#learning-app #student-view #ab-student-tabs{background:var(--w-soft)!important;border-color:var(--w-border)!important}
+#learning-app #student-view #ab-student-tabs button{color:var(--w-deep)!important}
+#learning-app #student-view #ab-student-tabs button.bg-white{background:var(--w-accent)!important;color:#fff!important}
+#learning-app header :is(#role-btn-student,#role-btn-teacher).bg-brand-600,#learning-app header #continuous-read-btn{background:var(--w-accent)!important;color:white!important;box-shadow:none!important;border-color:var(--w-accent)!important}
+#learning-app header :is(#role-btn-student,#role-btn-teacher):not(.bg-brand-600){color:var(--w-deep)!important}
+#learning-app header div:has(> #role-btn-student){background:var(--w-soft)!important;border-color:var(--w-border)!important}
+#learning-app :is(#continuous-speed,#card-reading-kind,#card-category-filter){background:white;border-color:var(--w-border)!important;color:var(--w-deep)!important}
+#learning-app #student-view :is(.bg-brand-600,.bg-indigo-600,.ab-v-primary,.ab-a-primary,.abq-primary,.abq-launch){background:var(--w-accent)!important;color:#fff!important;border-color:var(--w-accent)!important;box-shadow:none!important}
+#learning-app #student-view :is(.text-brand-600,.text-brand-700,.text-indigo-600,.text-indigo-700){color:var(--w-deep)!important}
+#learning-app #student-view :is(.bg-brand-50,.bg-indigo-50){background:var(--w-soft)!important}
+#learning-app #student-view :is(.border-brand-100,.border-brand-200,.border-indigo-100,.border-indigo-200){border-color:var(--w-border)!important}
+#learning-app #student-view :is(.bg-brand-600,.abq-primary,.abq-launch,.ab-v-primary,.ab-a-primary):not(:disabled):hover{background:var(--w-deep)!important;color:white!important}
+#learning-app #student-view :is(button,select,input):focus-visible,#learning-app header :is(button,select):focus-visible{outline:2px solid var(--w-accent)!important;outline-offset:2px}
+#learning-app #card-translation,#learning-app #card-word+button,#learning-app .ab-study-play,#learning-app .ab-study-exnav button{background:var(--w-soft)!important;color:var(--w-deep)!important;border-color:var(--w-border)!important}
+#learning-app #student-mode-cards div:has(> #card-current-index){background:var(--w-deep)!important;color:#fff!important;box-shadow:none!important}
+#learning-app #card-study-tabs button{background:var(--w-soft)!important;color:var(--w-deep)!important;border-color:transparent!important}
+#learning-app #card-study-tabs button[aria-pressed=true]{background:var(--w-accent)!important;color:#fff!important}
+#learning-app #student-mode-cards .border-t button:not(.bg-brand-600){background:var(--w-soft)!important;color:var(--w-deep)!important;border-color:var(--w-border)!important}
+#learning-app .ab624-page-nav button{color:var(--w-deep);background:var(--w-soft)}
+#learning-app .ab624-page-nav button:last-child{color:white;background:var(--w-accent)}
+#learning-app :is(#ab-v-star,#ab-a-star)[aria-pressed=true]{background:var(--w-mid)!important;color:var(--w-deep)!important;border-color:var(--w-border)!important}
+#learning-app :is(#ab-verb-panel,#ab-adj-panel) :is(button,select){border-color:var(--w-border);color:var(--w-deep)}
+#learning-app :is(#ab-verb-panel,#ab-adj-panel) button[aria-pressed=true]{background:var(--w-accent)!important;border-color:var(--w-accent)!important;color:white!important}
+#learning-app :is(#ab-v-translation,#ab-a-translation,#ab-a-pair-ar){color:var(--w-deep)!important}
+#learning-app :is(#ab-v-progress,#ab-a-progress){color:var(--w-deep)}
+/* Grammar: affirmation and negation are not correctness states. Keep +/- and headings. */
+#learning-app #student-mode-rule>div>div:first-child{background:var(--w-mid)!important;background-image:none!important;color:var(--w-deep)!important}
+#learning-app #student-mode-rule :is(.bg-emerald-50,.bg-rose-50){background:var(--w-soft)!important;border-color:var(--w-border)!important}
+#learning-app #student-mode-rule :is(.border-emerald-100,.border-rose-100){border-color:var(--w-border)!important}
+#learning-app #student-mode-rule :is(.text-emerald-700,.text-rose-700){color:var(--w-deep)!important}
+#learning-app #student-mode-rule :is(.bg-emerald-500,.bg-rose-500){background:var(--w-accent)!important;color:white!important}
+/* Quiz and listening: native progress, primary and secondary actions, feedback semantics. */
+#learning-app :is(#student-mode-quiz,#student-mode-audio) :is(.bg-brand-600,.bg-emerald-600,.bg-indigo-600,.abq-launch,.abq-primary){background:var(--w-accent)!important;color:white!important;border-color:var(--w-accent)!important}
+#learning-app .abq-root{border-color:var(--w-border)!important;box-shadow:none}
+#learning-app .abq-root :is(.abq-content,.abq-review,.abq-tokens){background:var(--w-canvas);border-color:var(--w-border)}
+#learning-app .abq-root :is(button,select,input){border-color:var(--w-border);color:var(--w-deep)}
+#learning-app .abq-root button:not(.abq-primary):not(.abq-ok):not(.abq-wrong){background:var(--w-soft)}
+#learning-app .abq-root :is(.abq-score,.abq-bar strong,.abq-instruction){color:var(--w-deep)}
+#learning-app .abq-root .abq-footer{border-color:var(--w-border)}
+#learning-app progress{accent-color:var(--w-accent);appearance:none;-webkit-appearance:none;background:var(--w-mid);border:none;border-radius:99px;overflow:hidden}
+#learning-app progress::-webkit-progress-bar{background:var(--w-mid);border-radius:99px}
+#learning-app progress::-webkit-progress-value{background:var(--w-accent);border-radius:99px}
+#learning-app progress::-moz-progress-bar{background:var(--w-accent);border-radius:99px}
+/* Irregular verbs: three distinct shades, same warm hue; preserve the explicit V1/V2/V3 labels. */
+#ab-ir-view{background:var(--ir-canvas)!important;color:#342B22}
+#ab-ir-view h1{color:var(--ir-deep)!important}
+#ab-ir-view main{border-color:var(--ir-border)!important}
+#ab-ir-view :is(button,select,input){border-color:var(--ir-border);color:var(--ir-deep)}
+#ab-ir-view .ir-tabs button{background:var(--ir-soft);color:var(--ir-deep);border-color:transparent}
+#ab-ir-view :is(.ir-primary,[aria-pressed=true]){background:var(--ir-accent);color:#fff;border-color:var(--ir-accent);box-shadow:none}
+#ab-ir-view .ir-tone-0{--ir-ink:#805929;--ir-bg:#FCF4E7}
+#ab-ir-view .ir-tone-1{--ir-ink:#865020;--ir-bg:#F3E4CE}
+#ab-ir-view .ir-tone-2{--ir-ink:#684018;--ir-bg:#EAD6B9}
+#ab-ir-view .ir-forms>div.ir-tone-0,#ab-ir-view .ir-forms>div.ir-tone-1,#ab-ir-view .ir-forms>div.ir-tone-2{background:var(--ir-bg);color:var(--ir-ink)}
+#ab-ir-view .ir-forms button{color:var(--ir-ink,var(--ir-deep));background:white}
+#ab-ir-view .ir-example-tabs button{background:var(--ir-bg);color:var(--ir-ink)}
+#ab-ir-view .ir-example-tabs button[aria-pressed=true]{background:var(--ir-ink);color:white;border-color:var(--ir-ink)}
+#ab-ir-view .ir-example-panel{background:var(--ir-bg);border-color:var(--ir-border);color:var(--ir-ink)}
+#ab-ir-view .ir-example-panel button{color:var(--ir-ink);border-color:var(--ir-border)}
+#ab-ir-view :is(.ir-example,.ir-table article button:first-child){background:var(--ir-soft);border-color:var(--ir-border)}
+#ab-ir-view .ir-meaning .ir-auto-note{color:var(--ir-deep)}
+#ab-ir-view :is(button,select,input):focus-visible{outline:2px solid var(--ir-accent)!important;outline-offset:2px}
+/* Only quizzes launched from irregular verbs receive the warm theme. Normal review is unaffected. */
+#abr-view[data-ab6241-origin=irregular]{background:var(--ir-canvas)}
+#abr-view[data-ab6241-origin=irregular] :is(h1,h2,.abr-score,.abr-stats strong){color:var(--ir-deep)}
+#abr-view[data-ab6241-origin=irregular] :is(main,button,select,input,.abr-entry,.abr-feedback){border-color:var(--ir-border)}
+#abr-view[data-ab6241-origin=irregular] button:not(.abr-ok):not(.abr-wrong){background:var(--ir-soft);color:var(--ir-deep)}
+#abr-view[data-ab6241-origin=irregular] button.abr-primary{background:var(--ir-accent);color:white;border-color:var(--ir-accent)}
+#abr-view[data-ab6241-origin=irregular] :is(.abr-stats>div,.abr-result-skills>div){background:var(--ir-soft)}
+#abr-view[data-ab6241-origin=irregular] progress{accent-color:var(--ir-accent);appearance:none;-webkit-appearance:none;background:var(--ir-mid);border:none;border-radius:99px;overflow:hidden}
+#abr-view[data-ab6241-origin=irregular] progress::-webkit-progress-bar{background:var(--ir-mid)}
+#abr-view[data-ab6241-origin=irregular] progress::-webkit-progress-value{background:var(--ir-accent)}
+#abr-view[data-ab6241-origin=irregular] progress::-moz-progress-bar{background:var(--ir-accent)}
+/* Keep assessment feedback distinguishable in every theme. */
+#learning-app .abq-root .abq-ok{background:#dcfce7!important;color:#166534!important;border-color:#86efac!important}
+#learning-app .abq-root .abq-wrong{background:#fff1f2!important;color:#9f1239!important;border-color:#fda4af!important}
+#abr-view[data-ab6241-origin=irregular] .abr-ok{background:#dcfce7!important;color:#166534!important}
+#abr-view[data-ab6241-origin=irregular] .abr-wrong{background:#ffe4e6!important;color:#9f1239!important}
+</style>
