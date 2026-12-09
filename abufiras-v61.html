@@ -2751,7 +2751,8 @@ function clear(title){stop();const back=overlay?.querySelector('.abj-head button
 function bar(p,num,den){const b=el(p,'div','','abj-bar');b.setAttribute('role','progressbar');b.setAttribute('aria-valuemin','0');b.setAttribute('aria-valuemax',String(den));b.setAttribute('aria-valuenow',String(num));const i=el(b,'i');i.style.width=(den?100*num/den:0)+'%';}
 function close(){if(!overlay)return;dailyLearnDay=null;dailyTask=null;dailyAudio++;plCancel();placement=null;stopReading();body.querySelectorAll('img').forEach(im=>window.abReleaseImage?.(im));overlay.remove();overlay=body=headTitle=foot=null;quiz=null;updateHome();opener?.focus();}
 function open(){if(overlay)return;opener=document.activeElement;overlay=el(document.body,'section','','abj-overlay');overlay.id='ab-journey-view';overlay.dir='rtl';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','رحلتي التعليمية');const shell=el(overlay,'div','','abj-shell');const head=el(shell,'header','','abj-head');headTitle=el(head,'h1','رحلتي التعليمية');button(head,'الرئيسية',()=>{if(dailyLearnDay){saveDailyLessonQuiz();showDaily();}else if(canLeave())close();},'abj-secondary');body=el(shell,'main','','abj-body');foot=el(shell,'footer','','abj-foot');showLevels();}
-function showLevels(){dailyLearnDay=null;view='levels';quiz=null;clear('رحلتي التعليمية');body.dataset.view=view;const n=completed();el(body,'p',n+' من '+lessons.length+' درسًا مكتملًا','abj-sub');bar(body,n,lessons.length);const target=personalTarget();const resume=button(body,n===lessons.length?'راجع الدروس':'▶ '+(n||progress.last?'تابع تعلمك':'ابدأ رحلتك'),()=>start(target),'abj-primary abj-wide abj-resume-main');el(resume,'small',lessonLabel(target));dailyEntry(body);personalMenu(body);const zero=button(body,'',()=>{levelId=0;page=0;showList();},'abj-secondary abj-zero-level');el(zero,'span','🌱','abj-zero-icon');const zi=el(zero,'span','','abj-zero-info');el(zi,'strong','الإنجليزية من الصفر');el(zi,'small','المستوى صفر · الحروف (الدفعة الأولى)');el(zero,'span','‹','abj-lesson-arrow');const grid=el(body,'div','','abj-levels');for(const lev of levels){const done=lev.lessons.filter(l=>progress.records[l.id]?.passed).length;const b=button(grid,'',()=>{levelId=lev.id;page=0;showList();},'abj-level');b.style.setProperty('--lc',levelColors[lev.id-1]);b.style.setProperty('--lb',levelBgs[lev.id-1]);el(b,'span',levelIcons[lev.id-1],'abj-level-icon');el(b,'small','المستوى '+lev.id);el(b,'strong',lev.name);el(b,'small',done+' من '+lev.lessons.length+' درسًا');bar(b,done,lev.lessons.length);}button(foot,'المراجعة الذكية',()=>{close();window.abReviewOpen?.();},'abj-secondary');button(foot,'إنجازاتي',()=>{close();window.abAchievementsOpen?.();},'abj-secondary');button(foot,'💾 بياناتي',showBackup,'abj-secondary ab5-entry');}
+function showLevels(){dailyLearnDay=null;view='levels';quiz=null;clear('رحلتي التعليمية');body.dataset.view=view;const n=completed(),target=personalTarget();const hero=el(body,'article','','ab622-hero');const heading=el(hero,'div','','ab622-hero-copy');el(heading,'small','درسك التالي');el(heading,'strong',target.title);el(heading,'span',n+' من '+lessons.length+' درسًا مكتملًا');const resume=button(hero,n===lessons.length?'راجع الدروس':n||progress.last?'تابع التعلم':'ابدأ التعلم',()=>start(target),'abj-primary abj-resume-main');bar(hero,n,lessons.length);
+const tools=el(body,'div','','ab622-tools');dailyEntry(tools);personalMenu(tools);el(body,'h2','المستويات التعليمية','ab622-heading');const zero=button(body,'',()=>{levelId=0;page=0;showList();},'abj-secondary abj-zero-level');el(zero,'span','🌱','abj-zero-icon');const zi=el(zero,'span','','abj-zero-info');el(zi,'strong','الإنجليزية من الصفر');const zDone=zeroLevel.lessons.filter(l=>progress.records[l.id]?.passed).length;el(zi,'small','المستوى صفر · '+zDone+' من '+zeroLevel.lessons.length+' دروس الحروف');el(zero,'span','‹','abj-lesson-arrow');const grid=el(body,'div','','abj-levels');for(const lev of levels){const done=lev.lessons.filter(l=>progress.records[l.id]?.passed).length;const b=button(grid,'',()=>{levelId=lev.id;page=0;showList();},'abj-level');b.style.setProperty('--lc',levelColors[lev.id-1]);b.style.setProperty('--lb',levelBgs[lev.id-1]);const top=el(b,'span','','ab622-level-top');el(top,'span',levelIcons[lev.id-1],'abj-level-icon');el(top,'small','المستوى '+lev.id);el(b,'strong',lev.name);el(b,'small',done+' من '+lev.lessons.length+' دروس');bar(b,done,lev.lessons.length);}button(foot,'المراجعة الذكية',()=>{close();window.abReviewOpen?.();},'abj-secondary');button(foot,'إنجازاتي',()=>{close();window.abAchievementsOpen?.();},'abj-secondary');button(foot,'بياناتي',showBackup,'abj-secondary ab5-entry');}
 const PAGE=4;
 function showList(){view='list';quiz=null;const lev=levelFor(levelId);clear('المستوى '+levelId+' · '+lev.name);body.dataset.view=view;if(levelId===0)el(body,'p','التأسيس · أسماء الحروف الكبيرة والصغيرة. ستضاف بقية الوحدات في مرحلة التأسيس.','abj-note');const max=Math.max(1,Math.ceil(lev.lessons.length/PAGE));page=Math.min(max-1,Math.max(0,page));const done=lev.lessons.filter(l=>progress.records[l.id]?.passed).length;el(body,'p',done+' من '+lev.lessons.length+' دروس مكتملة','abj-sub');bar(body,done,lev.lessons.length);for(const l of lev.lessons.slice(page*PAGE,(page+1)*PAGE)){const recd=progress.records[l.id], passed=!!recd?.passed, seen=recd?.seen?.length||0;const b=button(body,'',()=>start(l),'abj-lesson '+(passed?'abj-done':seen?'abj-in-progress':''));const top=el(b,'div','','abj-lesson-row');el(top,'span',passed?'✓':seen?'▶':'📖','abj-lesson-icon');const info=el(top,'span','','abj-lesson-info');el(info,'small','الدرس '+localNumber(l));el(info,'strong',l.title);el(info,'small',passed?'مكتمل · '+recd.best+'%':recd?.attempts?'يحتاج مراجعة · '+recd.best+'%':seen?'قيد التعلم · '+seen+' من '+l.items.length+' بطاقات':'لم يبدأ بعد');el(top,'span','‹','abj-lesson-arrow');bar(b,passed?l.items.length:seen,l.items.length);}const r=el(body,'div','','abj-line');button(r,'السابق',()=>{page--;showList();},'abj-secondary').disabled=page===0;el(r,'span',(page+1)+' من '+max);button(r,'التالي',()=>{page++;showList();},'abj-secondary').disabled=page===max-1;button(foot,'المستويات',showLevels,'abj-secondary');}
 function start(l){current=l;progress.last=l.id;levelId=l.level;page=Math.floor(levelFor(levelId).lessons.indexOf(l)/PAGE);exampleMode=false;exampleIndex=0;quiz=null;save();showCard();}
@@ -2809,7 +2810,7 @@ function buildPlacement(){
  return [1,2,3].flatMap(t=>shuffle(qs.filter(q=>q.tier===t)));
 }
 function placementMenu(p){const box=el(p,'section','','abpl-entry');const t=el(box,'div','','abpl-entry-text');el(t,'strong','🎯 تحديد المستوى الذكي');el(t,'small',plSaved?'آخر نتيجة: '+summarizePlacement(plSaved.answers).pct+'% · '+summarizePlacement(plSaved.answers).label:'30 سؤالًا · اعرف نقطة بدايتك');button(box,plSaved?'عرض النتيجة':'حدد مستواك',()=>plSaved?showPlacementResult(plSaved):showPlacementIntro(),'abj-primary');}
-function showPlacementIntro(){view='placement-intro';clear('تحديد المستوى الذكي');body.dataset.view=view;const panel=el(body,'article','','abj-study abpl-intro');el(panel,'span','🎯','abpl-hero');el(panel,'h2','اعرف من أين تبدأ');el(panel,'p','30 سؤالًا متدرجًا، من السهل إلى الأكثر تحديًا.');for(const [k,label] of skills)el(panel,'div',label+' · 6 أسئلة','abpl-intro-skill');el(panel,'p','اختر الإجابة أو رتّب الكلمات. في أسئلة الاستماع اضغط استمع أولًا. ستظهر النتيجة بعد نهاية الاختبار فقط.');el(panel,'p','لا يغيّر الاختبار تقدمك، ويمكنك دخول جميع المستويات. هذا تقييم إرشادي داخل المنصة وليس شهادة معتمدة.','abj-note');button(body,'ابدأ الاختبار',beginPlacement,'abj-primary abj-wide');button(foot,'المستويات',showLevels,'abj-secondary');button(foot,'ابدأ من المستوى الأول',()=>{setPersonal('start',1);levelId=1;page=0;showList();},'abj-primary');}
+function showPlacementIntro(){view='placement-intro';clear('تحديد المستوى الذكي');body.dataset.view=view;const panel=el(body,'article','','abj-study abpl-intro');el(panel,'span','🎯','abpl-hero');el(panel,'h2','اعرف من أين تبدأ');el(panel,'p','30 سؤالًا متدرجًا، من السهل إلى الأكثر تحديًا.');const skillGrid=el(panel,'div','','ab622-skill-grid');for(const [k,label] of skills)el(skillGrid,'div',label+' · 6 أسئلة','abpl-intro-skill');el(panel,'p','اختر الإجابة أو رتّب الكلمات. في الاستماع اضغط استمع أولًا.','ab622-instructions');el(panel,'small','تظهر النتيجة بعد انتهاء الاختبار.','abj-note');el(panel,'p','لا يغيّر الاختبار تقدمك، ويمكنك دخول جميع المستويات. هذا تقييم إرشادي داخل المنصة وليس شهادة معتمدة.','abj-note');button(body,'ابدأ الاختبار',beginPlacement,'abj-primary abj-wide');button(foot,'المستويات',showLevels,'abj-secondary');button(foot,'ابدأ من المستوى الأول',()=>{setPersonal('start',1);levelId=1;page=0;showList();},'abj-primary');}
 function beginPlacement(){plCancel();try{const qs=buildPlacement();if(qs.length!==30)throw Error('count');placement={qs,i:0,answers:[],locked:false,selected:[],audioReady:false};showPlacementQuestion();}catch(e){console.error('Placement setup:',e);alert('تعذر إعداد أسئلة تحديد المستوى. أعد المحاولة.');}}
 function showPlacementQuestion(){if(!placement)return;plCancel();view='placement-quiz';clear('اختبار تحديد المستوى');body.dataset.view=view;const p=placement,q=p.qs[p.i];p.locked=false;p.selected=[];p.audioReady=false;
  const meta=el(body,'div','','abj-line abpl-meta');el(meta,'span','السؤال '+(p.i+1)+' من 30');el(meta,'span',skills.find(s=>s[0]===q.skill)[1]);bar(body,p.i,30);
@@ -2858,9 +2859,9 @@ function todayPlan(){const k=dayKey();if(!daily.days[k]){daily.days[k]=buildDail
 function saveDailyLessonQuiz(){if(!dailyLearnDay||!quiz||quiz.practice||!['study','quiz'].includes(view))return;const d=daily.days[dailyLearnDay];if(d&&d.lesson===current?.id){d.lessonQuiz={qs:quiz.qs,results:quiz.results,i:quiz.i};dailySave();}}
 function startDailyLesson(l){dailyLearnDay=dayKey();const d=todayPlan(),q=d.lessonQuiz;d.learnStarted=true;dailySave();start(l);if(q&&Array.isArray(q.qs)&&q.qs.length&&Array.isArray(q.results)&&q.results.length<=q.qs.length){quiz={qs:q.qs,results:q.results,i:Math.min(q.results.length,q.qs.length-1),locked:false,practice:false};if(q.results.length===q.qs.length)finish();else showQuestion();}}
 
-function dailyEntry(p){const d=daily.days[dayKey()];const b=button(p,'',showDaily,'abj-primary abj-wide abd-entry');el(b,'strong','🎯 رحلتك اليوم');el(b,'small',d?dailyCount(d)+' من 3 مهام · '+d.minutes+' دقيقة':'خطة يومية حسب مستواك');}
+function dailyEntry(p){const d=daily.days[dayKey()];const b=button(p,'',showDaily,'abj-primary abj-wide abd-entry');el(b,'strong','مهمة اليوم');el(b,'small',d?dailyCount(d)+' من 3 مهام':'ابدأ مهمتك');}
 function dailyLearnFinish(l,pct){const d=daily.days[dailyLearnDay||dayKey()];if(d&&l.id===d.lesson&&!d.learned&&pct>=80){d.learned=true;d.learnScore=pct;dailySave();}}
-function showDaily(){dailyLearnDay=null;dailyTask=null;dailyAudio++;view='daily';quiz=null;clear('رحلتك اليوم');body.dataset.view=view;const d=todayPlan(),n=dailyCount(d);const hero=el(body,'article','','abd-hero');el(hero,'strong',dailyDone(d)?'🎉 أنجزت هدف اليوم!':'🎯 خطوات صغيرة نحو الإتقان');el(hero,'small',n+' من 3 مهام · '+d.minutes+' دقيقة تقريبًا');bar(hero,n,3);const row=el(hero,'div','','abd-stats');for(const [v,t] of [[dailyStreak(),'🔥 أيام متتالية'],[dailyDone(d)?100:0,'نقاط اليوم'],[dailyPoints(),'مجموع نقاط الرحلة']]){const cell=el(row,'div');el(cell,'b',String(v));el(cell,'small',t);}
+function showDaily(){dailyLearnDay=null;dailyTask=null;dailyAudio++;view='daily';quiz=null;clear('رحلتك اليوم');body.dataset.view=view;const d=todayPlan(),n=dailyCount(d);const hero=el(body,'article','','abd-hero');el(hero,'strong',dailyDone(d)?'أحسنت، أنجزت هدف اليوم!':'مهمة اليوم');el(hero,'small',n+' من 3 مهام · '+d.minutes+' دقيقة تقريبًا');bar(hero,n,3);const details=el(hero,'details','','ab622-daily-details');el(details,'summary','إحصاءات التعلم');const row=el(details,'div','','abd-stats');for(const [v,t] of [[dailyStreak(),'أيام متتالية'],[dailyDone(d)?100:0,'نقاط اليوم'],[dailyPoints(),'مجموع نقاط الرحلة']]){const cell=el(row,'div');el(cell,'b',String(v));el(cell,'small',t);}
  const settings=el(body,'div','','abj-line abd-settings');el(settings,'span','الوقت اليومي');const sel=el(settings,'select');sel.setAttribute('aria-label','مدة التعلم اليومية');for(const m of DMIN)sel.add(new Option(m+' دقائق',m));sel.value=String(daily.minutes);sel.onchange=()=>{daily.minutes=Number(sel.value);if(!d.learned&&!d.learnStarted&&!d.taskStarted&&!d.lessonQuiz&&!Object.values(d.drafts||{}).some(v=>v?.selected?.length)&&!d.practice&&!d.answers.review.length&&!d.answers.challenge.length){daily.days[dayKey()]=buildDaily(dayKey(),daily.minutes);}dailySave();showDaily();};el(body,'p',daily.minutes!==d.minutes?'يُطبق الوقت الجديد غدًا.':'وقت تقديري، دون مؤقت إجباري.','abj-note');
  const l=lookup.get(d.lesson),weak=skills.find(s=>s[0]===d.weak)?.[1]||'المفردات';el(body,'p','التركيز: '+weak+' · '+(d.pathLabel||'حسب خطة اليوم المحفوظة'),'abd-focus');
  for(const [key,icon,title,desc,done,fn] of [['learn','📖','تعلم درسًا',l.title+' · اجتياز 80%',d.learned,()=>startDailyLesson(l)],['review','🧠','راجع ما تعلمته',d.answers.review.length+' من '+d.review.length+' أسئلة',d.answers.review.length===d.review.length,()=>d.answers.review.length===d.review.length?showDailyResult('review'):startDailyTask('review')],['challenge','📝','اختبر مهاراتك',d.answers.challenge.length+' من '+d.challenge.length+' أسئلة',d.answers.challenge.length===d.challenge.length,()=>d.answers.challenge.length===d.challenge.length?showDailyResult('challenge'):startDailyTask('challenge')]]){const b=button(body,'',fn,'abd-task'+(done?' abd-done':''));el(b,'span',done?'✓':icon,'abd-task-icon');const t=el(b,'span','','abd-task-text');el(t,'strong',title);el(t,'small',desc);el(b,'span',done?'مكتمل':'‹','abd-task-state');b.disabled=done&&key==='learn';if(done&&key!=='learn')b.querySelector('.abd-task-state').textContent='النتيجة';}
@@ -3098,4 +3099,83 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #ab-journey-view .abj-btn:focus-visible{outline:3px solid #a69acb;outline-offset:2px}
 #ab-journey-view .abj-btn:disabled{cursor:default}
 @media(max-height:640px){#ab-journey-view .abj-body[data-view=levels] .abj-levels{grid-template-rows:repeat(3,minmax(65px,1fr))}#ab-journey-view .abj-body[data-view=levels] .abj-level{min-height:65px!important}}
+</style>
+
+
+<style id="ab-v622-journey-design">
+#ab-journey-view{background:var(--ab-bg);color:var(--ab-ink)}
+#ab-journey-view .abj-shell{width:min(100%,740px);gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+#ab-journey-view .abj-head{background:var(--ab-paper);border:1px solid var(--ab-border);border-radius:15px;padding:6px 10px;min-height:52px;box-sizing:border-box}
+#ab-journey-view .abj-head h1{font-size:clamp(15px,4vw,20px);line-height:1.35;min-width:0;overflow-wrap:anywhere}
+#ab-journey-view .abj-head button{flex:none;min-height:44px;padding:6px 10px}
+#ab-journey-view .abj-body{gap:8px;overflow-y:auto!important;overflow-x:hidden;scrollbar-width:thin;min-height:0}
+#ab-journey-view .abj-body>*{min-width:0;box-sizing:border-box}
+#ab-journey-view .abj-foot{border:1px solid var(--ab-border);border-radius:14px;background:var(--ab-paper);padding:5px;gap:5px;flex-wrap:wrap}
+#ab-journey-view .abj-foot button{min-width:0;white-space:normal;font-size:12px;min-height:44px;line-height:1.3}
+#ab-journey-view .abj-btn{min-height:44px;font-size:14px;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#ab-journey-view .abj-btn:disabled{opacity:.55}
+#ab-journey-view .abj-choice:disabled{opacity:1}
+#ab-journey-view .abj-bar{height:5px;background:#e2deec}
+#ab-journey-view .abj-bar i{background:#218264}
+#ab-journey-view .ab622-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px;background:var(--ab-accent-soft);border-radius:16px;padding:11px 12px;color:#4a3692}
+#ab-journey-view .ab622-hero-copy{display:grid;gap:3px;min-width:0;text-align:right}
+#ab-journey-view .ab622-hero-copy strong{font-size:16px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+#ab-journey-view .ab622-hero-copy small,#ab-journey-view .ab622-hero-copy span{font-size:11px;line-height:1.3;color:#66577e}
+#ab-journey-view .ab622-hero .abj-bar{grid-column:1/-1}
+#ab-journey-view .ab622-hero .abj-resume-main{min-height:44px;padding:7px 12px;font-size:14px;max-width:140px}
+#ab-journey-view .ab622-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#ab-journey-view .ab622-tools .abp-entry{display:contents}
+#ab-journey-view .ab622-tools .abj-btn{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:7px 4px;min-height:58px;font-size:12px;line-height:1.35;gap:3px;border:0;background:#e6edfa;color:#315991}
+#ab-journey-view .ab622-tools .abp-entry button:first-child{background:#eae4fb;color:#4a3692}
+#ab-journey-view .ab622-tools .abd-entry{background:#fcf0d9;color:#80551a}
+#ab-journey-view .ab622-tools .abd-entry strong{font-size:13px;color:inherit}
+#ab-journey-view .ab622-tools .abd-entry small{font-size:10px;color:inherit}
+#ab-journey-view .ab622-heading{font-size:17px;line-height:1.25;font-weight:750;margin:3px 2px 0;color:var(--ab-ink)}
+#ab-journey-view .abj-body[data-view=levels] .abj-levels{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:minmax(80px,auto);gap:7px;min-height:0!important}
+#ab-journey-view .abj-body[data-view=levels] .abj-level{background:var(--ab-paper);padding:7px 9px;gap:4px;min-height:80px!important;align-items:stretch;text-align:right;justify-content:center;box-shadow:0 1px 3px #30264e06}
+#ab-journey-view .ab622-level-top{display:flex;align-items:center;gap:6px}
+#ab-journey-view .abj-body[data-view=levels] .abj-level-icon{width:29px;height:29px;font-size:17px;border-radius:9px}
+#ab-journey-view .abj-body[data-view=levels] .abj-level strong{font-size:14px;font-weight:750;line-height:1.25;color:var(--ab-ink);overflow-wrap:anywhere}
+#ab-journey-view .abj-body[data-view=levels] .abj-level small{font-size:11px;color:var(--ab-muted);line-height:1.2}
+#ab-journey-view .abj-zero-level{min-height:58px;padding:9px 12px}
+#ab-journey-view .abj-body[data-view=list] .abj-lesson{flex:0 0 auto!important;min-height:77px;padding:10px;border:1px solid var(--ab-border);background:var(--ab-paper)}
+#ab-journey-view .abj-body[data-view=list] .abj-lesson.abj-done{background:var(--ab-foundation-soft);border-color:#b8dfca}
+#ab-journey-view .abj-body[data-view=list] .abj-lesson.abj-in-progress{background:var(--ab-accent-soft);border-color:#d7caef}
+#ab-journey-view .abj-lesson-icon{background:var(--ab-accent-soft);color:var(--ab-accent);border-radius:11px;width:37px;height:37px;font-size:20px}
+#ab-journey-view .abj-lesson-info strong{font-size:15px;font-weight:750;color:var(--ab-ink)}
+#ab-journey-view .abj-lesson-info small{font-size:11px}
+#ab-journey-view .abj-lesson-arrow{color:var(--ab-accent)}
+#ab-journey-view .abd-hero{background:#fcf0d9;color:#80551a;padding:12px;gap:7px;border-radius:16px}
+#ab-journey-view .abd-hero>strong{font-size:19px;font-weight:750}
+#ab-journey-view .abd-hero .abj-bar{background:#eadbbd}
+#ab-journey-view .abd-hero .abj-bar i{background:#218264}
+#ab-journey-view .ab622-daily-details summary{cursor:pointer;font-size:13px;font-weight:650;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+#ab-journey-view .ab622-daily-details summary::after{content:'+';margin-inline-start:auto;font-size:20px}
+#ab-journey-view .ab622-daily-details[open] summary::after{content:'−'}
+#ab-journey-view .abd-stats>div{background:#fff9ed;color:#80551a}
+#ab-journey-view .abd-stats small{color:#80551a}
+#ab-journey-view .abd-settings,#ab-journey-view .abd-task,#ab-journey-view .abp-panel,#ab-journey-view .abpl-skill,#ab-journey-view .abpl-advice{background:var(--ab-paper);border:1px solid var(--ab-border);border-radius:15px;padding:10px}
+#ab-journey-view .abd-settings select{min-height:44px;max-width:55%;font-size:14px}
+#ab-journey-view .abd-task{min-height:66px;color:var(--ab-ink)}
+#ab-journey-view .abd-task-icon{background:#eae4fb;color:#6952b5}
+#ab-journey-view .abd-task.abd-done{background:#e3f3e9;border-color:#b8dfca}
+#ab-journey-view .abd-task.abd-done .abd-task-icon{background:#cbe8d8;color:#17674d}
+#ab-journey-view .abd-task-text strong{font-size:15px;font-weight:750}
+#ab-journey-view .abd-task-text small{font-size:12px;line-height:1.35;white-space:normal}
+#ab-journey-view .abd-focus{color:var(--ab-muted);font-weight:500}
+#ab-journey-view .abp-panel>strong{font-size:16px;color:var(--ab-ink);font-weight:750}
+#ab-journey-view .abpl-intro{padding:14px;gap:9px}
+#ab-journey-view .abpl-hero{font-size:36px;line-height:1.1}
+#ab-journey-view .abpl-intro h2,#ab-journey-view .abpl-result h2{font-size:20px;font-weight:750;color:var(--ab-ink)}
+#ab-journey-view .ab622-skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#ab-journey-view .abpl-intro-skill{background:#e6edfa;border:0;color:#315991;font-size:12px;font-weight:650;padding:9px 6px;border-radius:10px}
+#ab-journey-view .ab622-instructions{background:#f6f3fc;padding:9px;border-radius:10px;color:#4a3692}
+#ab-journey-view .abpl-question .abj-choice{min-height:44px;border-color:var(--ab-border);border-radius:12px}
+#ab-journey-view .abpl-order .abj-btn{min-height:44px}
+#ab-journey-view .abpl-result .abj-score{color:var(--ab-accent)}
+#ab-journey-view .abj-rule-launch{color:#80551a;background:#fcf0d9;border-color:#eedeba}
+#ab-journey-view :is(button,select,summary):focus-visible{outline:3px solid #a69acb;outline-offset:2px}
+@media(max-width:350px){#ab-journey-view .abj-shell{padding-inline:7px}#ab-journey-view .ab622-hero{gap:6px;padding:8px}#ab-journey-view .ab622-hero-copy strong{font-size:14px}#ab-journey-view .ab622-hero .abj-resume-main{font-size:12px;padding:6px 7px}#ab-journey-view .ab622-tools .abj-btn{font-size:11px}#ab-journey-view .abj-body[data-view=levels] .abj-level strong{font-size:12px}}
+@media(max-height:680px){#ab-journey-view .abj-shell{gap:5px}#ab-journey-view .abj-body{gap:6px}#ab-journey-view .ab622-hero{padding:8px;gap:5px}#ab-journey-view .ab622-tools .abj-btn{min-height:48px}#ab-journey-view .abj-body[data-view=levels] .abj-level{min-height:72px!important}#ab-journey-view .abj-body[data-view=levels] .abj-levels{grid-auto-rows:minmax(72px,auto)}#ab-journey-view .abj-body[data-view=list] .abj-lesson{min-height:68px;padding:7px}}
+@media(min-width:700px) and (max-height:550px){#ab-journey-view .abj-body[data-view=levels] .abj-levels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
