@@ -118,7 +118,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
 <script>
 </script>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>منصة تعليم الإنجليزي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -467,6 +467,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
 </style>
 <style id="abufiras-v5-quality">.abj-body[data-view="backup"]{display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.abj-body[data-view="backup"] .abp-panel{flex:none;display:grid;gap:7px;padding:10px}.abj-body[data-view="backup"] .abp-panel p{margin:0}.ab5-file{display:block;max-width:100%;width:100%;min-height:42px;font-size:16px;color:#172554;box-sizing:border-box}.ab5-file::file-selector-button{padding:7px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172554}.abj-foot .ab5-entry{min-width:0;white-space:normal}.abj-foot:has(.ab5-entry)>.abj-btn{flex:1;min-width:0;padding-inline:4px;font-size:12px}.abj-body[data-view="backup"] .abj-btn{min-height:40px}.abj-body[data-view="backup"] .abj-warn{overflow-wrap:anywhere}</style>
 <meta name="abufiras-educational-release" content="5.1">
+<meta name="abufiras-ui-release" content="6.2.9">
 <style id="ab-v628-utilities">
 /* V6.2.8 — shared utility surfaces; no changes to progress keys or learning engines. */
 #abux-search{background:#f8f7fc;color:#30264e;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));}
@@ -3879,11 +3880,11 @@ function processInline(e){if(e.nodeType!==1)return;if(e.hasAttribute('style')){c
 function flushInline(){if(inline.textContent!==inlineCss)inline.textContent=inlineCss;}
 function rebuild(){queued=false;if(!active)return;let css='';for(const sheet of document.styleSheets){if(sheet.ownerNode===style||sheet.ownerNode===inline)continue;try{css+=rules(sheet.cssRules);}catch(_){}}style.textContent=css+manual;document.body.append(style,inline);flushInline();}
 function queue(){if(!queued&&active){queued=true;requestAnimationFrame(rebuild);}}
-function set(dark){active=!!dark;root.dataset.abTheme=active?'dark':'light';document.getElementById('home-view')?.classList.toggle('v61-night',active);try{localStorage.setItem(key,active?'dark':'light');}catch(_){}if(active){document.querySelectorAll('[style]').forEach(processInline);rebuild();}const b=document.querySelector('[data-ab-global-theme]');if(b){b.textContent=active?'الوضع الفاتح للمنصة':'الوضع الليلي للمنصة';b.setAttribute('aria-pressed',String(active));}document.dispatchEvent(new CustomEvent('ab-theme-change',{detail:{dark:active}}));}
+function set(dark,persist=true){active=!!dark;const value=active?'dark':'light';root.dataset.abTheme=value;document.getElementById('home-view')?.classList.toggle('v61-night',active);if(persist)try{if(localStorage.getItem(key)!==value)localStorage.setItem(key,value);}catch(_){}if(active){document.querySelectorAll('[style],[data-ab-night-inline]').forEach(processInline);rebuild();}else{style.remove();inline.remove();style.textContent='';inline.textContent='';cache.clear();inlineCss='';document.querySelectorAll('[data-ab-night-inline]').forEach(e=>e.removeAttribute('data-ab-night-inline'));}const b=document.querySelector('[data-ab-global-theme]');if(b){b.textContent=active?'الوضع الفاتح للمنصة':'الوضع الليلي للمنصة';b.setAttribute('aria-pressed',String(active));}document.dispatchEvent(new CustomEvent('ab-theme-change',{detail:{dark:active}}));}
 window.abSetGlobalTheme=set;window.abGlobalTheme=()=>root.dataset.abTheme==='dark';
 const observer=new MutationObserver(ms=>{if(!active)return;let changed=false;for(const m of ms){if(m.target===style||m.target===inline||m.target.parentElement===style||m.target.parentElement===inline)continue;if(m.type==='attributes'){if(m.attributeName==='style')processInline(m.target);continue;}if(m.target.nodeName==='STYLE'||m.target.parentElement?.nodeName==='STYLE'){changed=true;continue;}for(const n of m.addedNodes){if(n.nodeType!==1||n===style||n===inline)continue;if(n.matches('style,link[rel="stylesheet"]')||n.querySelector('style,link[rel="stylesheet"]'))changed=true;processInline(n);n.querySelectorAll('[style]').forEach(processInline);}}flushInline();if(changed)queue();});
 observer.observe(root,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
-window.addEventListener('load',queue);window.addEventListener('storage',e=>{if(e.key===key)set(e.newValue==='dark');});set(root.dataset.abTheme==='dark');
+window.addEventListener('load',queue);window.addEventListener('storage',e=>{if(e.key===key||e.key===null){let value=e.newValue;try{value=localStorage.getItem(key);}catch(_){}set(value==='dark',false);}});window.addEventListener('pageshow',()=>{try{const saved=localStorage.getItem(key);if(saved!==null&&(saved==='dark')!==active)set(saved==='dark',false);}catch(_){}});set(root.dataset.abTheme==='dark',false);
 })();
 
 </script>
