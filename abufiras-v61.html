@@ -2967,19 +2967,26 @@ function init(){
  const withIcon=(b,k,label)=>{b.replaceChildren(icon(k),el('span','',label));return b;};
  const oldTools=search.closest('.abux-tools');
  // Preserve original nodes and their existing event handlers.
- const title=head.querySelector('h1'), sub=head.querySelector('p');title.textContent='منصة تعليم الانجليزي';document.title='منصة تعليم الانجليزي';sub.textContent='خطوات صغيرة، تقدم مستمر';
+ const title=head.querySelector('h1'), sub=head.querySelector('p');title.textContent='منصة تعليم الانجليزي';document.title='منصة تعليم الانجليزي';sub.textContent='';sub.hidden=true;
  const brand=el('div','v61-brand');brand.append(icon('cap'));const titleBox=el('div','v61-title');titleBox.append(title,sub);brand.append(titleBox);const gear=withIcon(button('',()=>audio.click(),'v61-gear'),'settings','');gear.setAttribute('aria-label','إعدادات النطق');head.classList.add('v61-head');head.prepend(brand);head.append(gear);
  const searchWrap=el('div','v61-search');searchWrap.append(search);const label=search.querySelector('span');if(label)label.textContent='ابحث عن كلمة أو جملة';
- const hero=el('section','v61-hero');hero.setAttribute('aria-label','رحلتي التعليمية');const heroTop=el('div','v61-hero-top');const heroCopy=el('div','v61-hero-copy');const h2=el('h2','','رحلتي التعليمية'), hint=el('p','','ابدأ من الصفر وتعلم حسب مستواك');heroCopy.append(h2,hint);
+ const hero=el('section','v61-hero');hero.setAttribute('aria-label','رحلتي التعليمية');const heroTop=el('div','v61-hero-top');const heroCopy=el('div','v61-hero-copy');const h2=el('h2','','رحلتي التعليمية');heroCopy.append(h2);
  const art=el('div','v61-art');art.innerHTML='<svg viewBox="0 0 90 90" aria-hidden="true"><circle cx="45" cy="45" r="42" fill="#ffffff18"/><path d="M20 72Q65 72 43 49Q25 29 65 22" stroke="#a5b4fc" stroke-width="6" stroke-dasharray="3 8" fill="none" stroke-linecap="round"/><path d="M64 10V36" stroke="white" stroke-width="3"/><path d="M65 10L83 17L65 24Z" fill="#fde68a"/><circle cx="20" cy="72" r="6" fill="white"/></svg>';heroTop.append(heroCopy,art);
- const meter=el('div','v61-meter'), meterText=el('span'), nextLesson=el('span','v61-next'), track=el('div','v61-track'), fill=el('i');track.append(fill);meter.append(meterText,track,nextLesson);track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-label','التقدم في الرحلة');
  const daily=button('',()=>openJourney('.abd-entry'),'v61-daily');const dailyText=el('span','','مهمة اليوم'), dailyValue=el('small');daily.append(icon('calendar'),dailyText,dailyValue);
- const actions=el('div','v61-actions');const start=button('ابدأ رحلتك التعليمية',()=>openJourney('.abj-resume-main'),'v61-start');const levels=button('المستويات',()=>openJourney(),'v61-levels');actions.append(start,levels);
- const status=el('div','v61-states');status.setAttribute('role','group');status.setAttribute('aria-label','حالة الطالب الحالية');
- const states=['طالب جديد','طالب مستمر','أنجز اليوم'].map(t=>{const x=el('span','v61-state',t);status.append(x);return x;});
- hero.append(status,heroTop,meter,daily,actions);
+ // Selection is a navigation preference only; never change learning records.
+ let selectedMode=null;
+ const states=el('div','v61-states');states.setAttribute('role','group');states.setAttribute('aria-label','طريقة متابعة رحلتي التعليمية');
+ const stateButtons=new Map();
+ for(const [mode,label] of [['new','طالب جديد'],['active','طالب مستمر'],['done','أنجز اليوم']]){const b=button(label,()=>{selectedMode=mode;refresh();},'v61-state');b.setAttribute('aria-pressed','false');states.append(b);stateButtons.set(mode,b);}
+ const actions=el('div','v61-actions');const start=button('ابدأ رحلتك التعليمية',()=>{
+  const mode=currentMode();
+  if(mode==='new'){openJourney('.abj-level');return;}
+  if(mode==='done'){openJourney('.abd-entry');if(readDaily().count===3){const result=[...document.querySelectorAll('#ab-journey-view button')].find(b=>b.textContent.trim()==='نتيجة اليوم والتدريب الإضافي');if(result&&!result.disabled)result.click();}return;}
+  openJourney('.abj-resume-main');
+ },'v61-start');const levels=button('المستويات',()=>openJourney(),'v61-levels');actions.append(start,levels);
+ hero.append(states,heroTop,daily,actions);
  conv.classList.remove('col-span-full'); const convTitle=conv.querySelector('h2');if(convTitle)convTitle.textContent='المحادثات';
- const free=el('div','v61-free');free.append(el('h2','','التعلم الحر'),el('small','','اختر ما تريد تعلمه'));
+ const free=el('div','v61-free');free.append(el('h2','','التعلم الحر'));
  const nav=el('nav','v61-nav');nav.setAttribute('aria-label','أدوات الطالب');const homeBtn=withIcon(button('',()=>{m.scrollTop=0;refresh();}),'home','الرئيسية');homeBtn.setAttribute('aria-current','page');
  function simplifyNav(b,t){const s=b.querySelector('svg');if(s)b.replaceChildren(s,el('span','',t));else b.textContent=t;b.classList.add('v61-nav-item');}
  simplifyNav(rev,'المراجعة');simplifyNav(ach,'إنجازاتي');const more=withIcon(button('',()=>showMore()),'menu','المزيد');nav.append(homeBtn,rev,ach,more);
@@ -2991,7 +2998,8 @@ function init(){
  // Keep journey launcher and old tool wrapper in DOM so legacy code still updates their references.
  const legacy=el('div','v61-legacy');legacy.hidden=true;legacy.append(j,oldTools);m.prepend(head);m.append(searchWrap,hero,free,g,legacy);g.append(verbs,adj,conv,ir);footer.before(nav);h.append(dialog);
  function readDaily(){try{const a=JSON.parse(localStorage.getItem('abufiras_daily_v3')||'null');const n=new Date(),k=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');const d=a?.days?.[k];const mins=d?.minutes??a?.minutes??15;const count=d?Number(!!d.learned)+Number(d.review?.length>0&&d.answers?.review?.length===d.review.length)+Number(d.challenge?.length>0&&d.answers?.challenge?.length===d.challenge.length):0;return {mins,count};}catch(_){return {mins:15,count:0};}}
- function refresh(){const n=api.completed(), total=api.lessons.length, p=total?Math.round(n*100/total):0, d=readDaily(), begun=!!(n||api.progress?.last);states.forEach((s,i)=>{const active=i===(d.count===3?2:begun?1:0);if(active)s.setAttribute('aria-current','step');else s.removeAttribute('aria-current');});meter.hidden=!begun;meterText.textContent=n+' من '+total+' درسًا مكتملًا · '+p+'%';nextLesson.textContent=j.querySelector('.abj-home-caption')?.textContent||'';track.setAttribute('aria-valuenow',String(p));fill.style.width=p+'%';hint.textContent=d.count===3?'أحسنت! أنجزت مهمة اليوم':begun?'واصل تعلمك خطوة بخطوة':'ابدأ من الصفر وتعلم حسب مستواك';dailyValue.textContent=d.count===3?'مكتملة ✓':d.count?d.count+' / 3 · '+d.mins+' د':d.mins+' دقيقة';start.textContent=n===total&&total?'راجع دروسك':begun?'تابع من حيث توقفت':'ابدأ رحلتك التعليمية';resumeMenu.disabled=resume.disabled;}
+ function currentMode(){return selectedMode||(readDaily().count===3?'done':(api.completed()||api.progress?.last?'active':'new'));}
+ function refresh(){const n=api.completed(),total=api.lessons.length,d=readDaily(),mode=currentMode();for(const [key,b] of stateButtons)b.setAttribute('aria-pressed',String(key===mode));dailyValue.textContent=d.count===3?'مكتملة ✓':d.mins+' دقيقة';start.textContent=mode==='new'?'ابدأ من البداية':mode==='done'?(d.count===3?'عرض إنجاز اليوم':'أكمل مهمة اليوم'):n===total&&total?'راجع دروسك':(n||api.progress?.last)?'تابع من حيث توقفت':'ابدأ التعلم';resumeMenu.disabled=resume.disabled;}
  const css=`
 #home-view.v61-ready{background:#f3f5fc!important;color:#172554;direction:rtl}#home-view.v61-ready>div.absolute{display:none!important}#home-view.v61-ready main{justify-content:flex-start!important;padding:10px 12px 8px!important;gap:8px!important;overflow-y:auto!important;overflow-x:hidden!important;align-items:center!important;scrollbar-width:none}#home-view.v61-ready main>*{flex:none;width:100%;max-width:42rem;box-sizing:border-box}#home-view.v61-ready .v61-head{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:right!important;margin:0!important}#home-view.v61-ready .v61-brand{display:flex;align-items:center;gap:9px;min-width:0}#home-view.v61-ready .v61-brand>svg{width:42px;height:42px;padding:9px;border-radius:13px;background:#4338ca;color:white;flex:none}#home-view.v61-ready .v61-title h1{font-size:clamp(17px,4.4vw,24px)!important;color:#172554;line-height:1.3!important}#home-view.v61-ready .v61-title p{font-size:11px!important;color:#475569;margin:2px 0!important}#home-view.v61-ready .v61-gear{background:white;color:#475569;border:1px solid #dbe2f0;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}#home-view.v61-ready .v61-gear svg{width:22px;height:22px}#home-view.v61-ready .v61-gear span:empty{display:none}#home-view.v61-ready .v61-search button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;background:#fff;color:#475569;border:1px solid #dbe2f0;border-radius:13px;padding:8px 12px;text-align:right;font-size:14px;font-weight:700}#home-view.v61-ready .v61-search svg{width:20px;height:20px;flex:none}
 #home-view.v61-ready .v61-hero{background:linear-gradient(135deg,#3730a3,#4f46e5);border-radius:19px;color:white;padding:12px;display:grid;gap:8px;box-shadow:0 4px 12px #3730a319}#home-view.v61-ready .v61-hero-top{display:flex;align-items:center;gap:8px}#home-view.v61-ready .v61-hero-copy{flex:1;min-width:0}#home-view.v61-ready .v61-hero h2{font-size:clamp(20px,5.6vw,27px);font-weight:900;margin:0;color:#fff}#home-view.v61-ready .v61-hero p{color:#e0e7ff;font-size:12px!important;line-height:1.45;margin:4px 0 0}#home-view.v61-ready .v61-art{width:64px;flex:none}#home-view.v61-ready .v61-art svg{display:block;width:100%}#home-view.v61-ready .v61-meter{font-size:11px;color:#e0e7ff;display:grid;gap:4px}#home-view.v61-ready .v61-next{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#home-view.v61-ready .v61-meter[hidden]{display:none}#home-view.v61-ready .v61-track{height:5px;border-radius:6px;background:#ffffff40;overflow:hidden}#home-view.v61-ready .v61-track i{display:block;height:100%;background:#a7f3d0;border-radius:6px}#home-view.v61-ready .v61-daily{display:flex;align-items:center;gap:7px;background:#ffffff19;border:1px solid #ffffff35;color:white;border-radius:10px;min-height:44px;padding:5px 10px;font-weight:800;text-align:right}#home-view.v61-ready .v61-daily svg{width:21px;height:21px;color:#a7f3d0}#home-view.v61-ready .v61-daily small{margin-inline-start:auto;color:#d1fae5;font-size:12px;font-weight:700}#home-view.v61-ready .v61-actions{display:flex;gap:6px}#home-view.v61-ready .v61-actions button{min-height:44px;border-radius:11px;padding:6px 8px;font-weight:900;line-height:1.3}#home-view.v61-ready .v61-start{flex:1;background:white;color:#3730a3;font-size:14px}#home-view.v61-ready .v61-levels{background:#ffffff18;color:white;border:1px solid #ffffff70;font-size:12px}
@@ -3044,12 +3052,35 @@ function init(){
 }
 @media(min-width:850px){#home-view.abux-home.v61-ready main{justify-content:center!important;padding:16px!important;gap:10px!important}#home-view.v61-ready .v61-hero{padding:15px;gap:9px}#home-view.abux-home.v61-ready main>.abhome-grid>[data-home-card],#home-view.abux-home.v61-ready main>.abhome-grid>.ir-launch{min-height:105px!important}}
 
+/* V6.1.2: compact home; full progress remains in existing journey. */
+#home-view.v61-ready .v61-title p[hidden]{display:none!important}
+#home-view.v61-ready .v61-hero{gap:8px;padding:11px 12px;min-height:0}
+#home-view.v61-ready .v61-hero-top{min-height:36px;gap:6px}
+#home-view.v61-ready .v61-art{width:39px}
+#home-view.v61-ready .v61-hero h2{font-size:clamp(20px,5.3vw,25px);line-height:1.25}
+#home-view.v61-ready .v61-daily,#home-view.v61-ready .v61-actions button{min-height:44px;padding:6px 9px}
+#home-view.v61-ready .v61-search button{min-height:44px}
+#home-view.abux-home.v61-ready main>.abhome-grid .abhome-icon{width:34px!important;height:34px!important;display:grid!important;place-items:center!important}
+#home-view.abux-home.v61-ready main>.abhome-grid .abhome-icon svg{width:22px!important;height:22px!important;flex:none!important}
+#home-view.v61-ready .v61-free h2{font-size:17px}
+@media(min-height:700px) and (max-width:849px){#home-view.abux-home.v61-ready main{gap:9px!important;padding:8px 10px!important}#home-view.abux-home.v61-ready main>.abhome-grid{gap:8px!important}#home-view.abux-home.v61-ready main>.abhome-grid>[data-home-card],#home-view.abux-home.v61-ready main>.abhome-grid>.ir-launch{min-height:88px!important;padding:7px 5px!important}}
+@media(max-height:600px) and (max-width:849px){#home-view.v61-ready .v61-hero{padding:7px 9px;gap:4px}#home-view.v61-ready .v61-art{width:31px}#home-view.v61-ready .v61-hero-top{min-height:31px}#home-view.v61-ready .v61-hero h2{font-size:19px}}
+
+/* V6.1.3: three working navigation choices, no home progress clutter. */
+#home-view.v61-ready .v61-states{padding:3px;gap:3px;margin:0}
+#home-view.v61-ready .v61-state{appearance:none;-webkit-appearance:none;display:flex;align-items:center;justify-content:center;border:0;background:transparent;min-height:36px;cursor:pointer;font-family:inherit;font-size:clamp(11px,3.3vw,14px);line-height:1.2;padding:4px 2px;color:#e0e7ff}
+#home-view.v61-ready .v61-state[aria-pressed=true]{background:white;color:#3730a3;font-weight:900;box-shadow:0 1px 4px #00000012}
+#home-view.v61-ready .v61-state:focus-visible{outline:2px solid #fef3c7;outline-offset:1px}
+#home-view.v61-ready .v61-hero{gap:6px;padding:9px 10px}
+#home-view.v61-ready .v61-hero-top{min-height:32px}
+#home-view.v61-ready .v61-art{width:35px}
+@media(max-height:650px) and (max-width:849px){#home-view.v61-ready .v61-state{min-height:32px}#home-view.v61-ready .v61-hero{gap:4px;padding:7px 9px}#home-view.v61-ready .v61-daily,#home-view.v61-ready .v61-actions button{min-height:40px}}
 `;
  const style=el('style');style.id='ab-v61-home-style';style.textContent=css;document.head.append(style);h.classList.add('v61-ready');refresh();
  // Existing journey renderer updates its original progress nodes on close. Observe only that node.
  const obs=new MutationObserver(refresh);obs.observe(j,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style']});
  const ro=new MutationObserver(()=>{if(!h.classList.contains('hidden'))refresh();});ro.observe(h,{attributes:true,attributeFilter:['class']});window.addEventListener('pageshow',refresh);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});window.addEventListener('storage',refresh);document.addEventListener('focusin',e=>{if(h.contains(e.target))refresh();});
- window.abV61Home={version:'6.1.1',refresh};
+ window.abV61Home={version:'6.1.3',refresh};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
