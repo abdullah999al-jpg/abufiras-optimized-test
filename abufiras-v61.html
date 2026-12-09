@@ -1059,6 +1059,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
         // 4. Core Logic
         // ==========================================
         function startApp(category) {
+            document.getElementById("learning-app").dataset.ab624Category=category;
             window.abVisitStats?.section(category);
             cardStudyView="word"; cardExampleIndex=0;
             window.abVerbPracticeLeave?.();window.abAdjPracticeLeave?.();
@@ -1197,10 +1198,11 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
                 }
             });
             if (mode === 'rule') {
+                window.ab624RulePages?.();
                 document.getElementById('rule-verbs-content').classList.toggle('hidden', currentCategory !== 'verbs');
                 document.getElementById('rule-adj-content').classList.toggle('hidden', currentCategory !== 'adjectives');
             }
-            if (mode === 'grid') { activeGridCategory = null; renderGridView(); }
+            if (mode === 'grid') { ab624GridPage=0; activeGridCategory = null; renderGridView(); }
             if (mode === 'audio') prepareAudio();
             if (mode === 'quiz') { document.getElementById('quiz-setup-view').classList.remove('hidden'); document.getElementById('quiz-active-view').classList.add('hidden'); document.getElementById('quiz-results-view').classList.add('hidden'); }
             if (mode === 'cards') { if(continuousReading)stopContinuousReading(); currentCardIndex = 0; cardExampleIndex=0; renderStudentView(); }
@@ -1211,8 +1213,8 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
         function getFilteredCards() { if(currentCategory==='verbs' && currentCardsFilter==='ab-difficult')return appCards.filter(c=>window.abVerbIsSaved?.(c));if(currentCategory==='adjectives' && currentCardsFilter==='ab-adj-difficult')return appCards.filter(c=>window.abAdjIsSaved?.(c)); return currentCardsFilter === 'all' ? appCards : appCards.filter(c => c.categoryId === currentCardsFilter); }
 
         // Grid
-        function openGridCategory(id) { activeGridCategory = id; renderGridView(); document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' }); }
-        function backToGridCategories() { activeGridCategory = null; renderGridView(); }
+        function openGridCategory(id) { ab624GridPage=0; activeGridCategory = id; renderGridView(); document.querySelector('main').scrollTo({ top: 0, behavior: 'smooth' }); }
+        function backToGridCategories() { ab624GridPage=0; activeGridCategory = null; renderGridView(); }
 
         function createGridCard(c) {
             const fallback = getDynamicVisualCard(c.word, c.emoji || '✨');
@@ -1224,6 +1226,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
             </div>`;
         }
 
+        let ab624GridPage=0;
         function renderGridView() {
             const container = document.getElementById('grid-content-container'), backBtn = document.getElementById('grid-back-btn'), titleEl = document.getElementById('grid-title');
             document.getElementById("learning-app").classList.toggle("grid-root",activeGridCategory===null);
@@ -1238,9 +1241,14 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
                 backBtn.classList.remove('hidden');
                 const catInfo = appCategories.find(c => c.id === activeGridCategory);
                 const filtered = appCards.filter(c => c.categoryId === activeGridCategory);
+                const size=window.innerHeight<520?2:window.innerHeight<780?4:6;
+                const pages=Math.max(1,Math.ceil(filtered.length/size));
+                ab624GridPage=Math.min(ab624GridPage,pages-1);
+                const visibleCards=filtered.slice(ab624GridPage*size,(ab624GridPage+1)*size);
                 titleEl.innerHTML = `<span class="text-2xl">${catInfo.icon}</span> ${catInfo.name}`;
                 container.innerHTML = filtered.length === 0 ? `<div class="text-center text-slate-500 font-bold py-10">لا توجد كلمات هنا.</div>` : 
-                    `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 items-start mt-2">${filtered.map(c => createGridCard(c)).join('')}</div>`;
+                    `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 items-start mt-2">${visibleCards.map(c => createGridCard(c)).join('')}</div>`;
+                if(filtered.length){const nav=document.createElement('nav');nav.className='ab624-page-nav';nav.setAttribute('aria-label','صفحات الكلمات');const prev=document.createElement('button'),next=document.createElement('button'),count=document.createElement('span');prev.type=next.type='button';prev.textContent='السابق';next.textContent='التالي';count.textContent=(ab624GridPage+1)+' / '+pages;count.dir='ltr';prev.disabled=ab624GridPage===0;next.disabled=ab624GridPage===pages-1;prev.onclick=()=>{ab624GridPage--;renderGridView()};next.onclick=()=>{ab624GridPage++;renderGridView()};nav.append(prev,count,next);container.append(nav);}
             }
         }
 
@@ -3325,3 +3333,116 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 #ab-journey-view .abj-body[data-foundation=letter][data-view=quiz] .abj-en{font-family:Arial,sans-serif;font-size:30px}
 @media(max-height:620px){#ab-journey-view .abj-body[data-foundation]{gap:4px}#ab-journey-view .ab623-hero,#ab-journey-view .ab623-unit-intro{padding:7px 9px}#ab-journey-view .ab623-lesson{min-height:75px;padding:5px}#ab-journey-view .ab623-letter{min-height:76px;padding:5px}#ab-journey-view .ab623-glyph{font-size:clamp(40px,13vw,60px)}#ab-journey-view .abj-body[data-foundation=letter][data-view=study] .abj-study{padding:5px;gap:4px}}
 </style>
+
+<style id="ab-v624-word-design">
+/* V6.2.4 — section-scoped design. Existing learning and storage engines remain intact. */
+#learning-app{--w-accent:#426dc1;--w-soft:#e4ecff;background:var(--ab-bg);color:var(--ab-ink);height:100dvh!important;min-height:0!important}
+#learning-app[data-ab624-category=adjectives]{--w-accent:#218264;--w-soft:#e2f3eb}
+#learning-app header{background:var(--ab-bg)!important;border-color:var(--ab-border)!important}
+#learning-app #app-title{color:var(--w-accent)!important;font-size:clamp(16px,4.5vw,23px)!important;font-weight:750!important}
+#learning-app #ab-word-back{color:var(--w-accent)!important;background:var(--w-soft)!important;border-radius:9px!important}
+#learning-app #student-view #ab-student-tabs{background:var(--w-soft)!important;box-shadow:none!important;border:none!important;max-width:640px!important}
+#learning-app #student-view #ab-student-tabs button{border-radius:9px!important;font-weight:650!important;color:var(--w-accent)!important}
+#learning-app #student-view #ab-student-tabs button.bg-white{background:var(--w-accent)!important;color:white!important;box-shadow:none!important}
+#learning-app #student-view #ab-student-tabs .ab-tab-icon{display:none}
+#learning-app #student-view #ab-student-tabs button{font-size:clamp(10px,3.2vw,14px)!important}
+#learning-app #student-view{background:var(--ab-bg);gap:7px!important;min-height:0!important;padding:6px 10px!important}
+#learning-app #student-view>div:not(.hidden){margin-top:0!important}
+#learning-app #student-view :is(.bg-brand-600,.ab-v-primary,.ab-a-primary){background:var(--w-accent)!important;color:white!important;box-shadow:none!important}
+#learning-app #student-view :is(.text-brand-600,.text-brand-700){color:var(--w-accent)!important}
+#learning-app #student-view :is(.bg-brand-50,.bg-indigo-50){background:var(--w-soft)!important}
+#learning-app #student-view :is(button,select){border-radius:11px}
+#learning-app #student-view :is(button,select):focus-visible,#ab-ir-view :is(button,select,input):focus-visible{outline:3px solid #a89ad5;outline-offset:2px}
+#learning-app #student-view :is(.shadow-xl,.shadow-lg,.shadow-sm){box-shadow:none!important}
+#learning-app #student-view :is(.rounded-3xl){border-radius:17px!important;border-color:var(--ab-border)!important}
+#learning-app:has(#student-mode-cards.flex) main,#learning-app:has(#student-mode-grid.flex) main,#learning-app:has(#student-mode-rule.flex) main{min-height:0!important;overflow:hidden!important}
+#learning-app:has(#student-mode-cards.flex) #student-view,#learning-app:has(#student-mode-grid.flex) #student-view,#learning-app:has(#student-mode-rule.flex) #student-view{height:100%!important;min-height:0!important;overflow:hidden!important;flex:1 1 0!important}
+#learning-app:has(#student-mode-cards.flex) footer,#learning-app:has(#student-mode-grid.flex) footer,#learning-app:has(#student-mode-rule.flex) footer{display:none!important}
+#learning-app #student-mode-cards.flex{width:100%;min-height:0!important;flex:1 1 0!important;gap:6px!important;justify-content:flex-start!important;padding-bottom:0!important;overflow:hidden!important}
+#learning-app #student-mode-cards>div:nth-child(2){width:100%;max-width:640px!important;flex:1 1 0!important;min-height:0!important;max-height:100%!important;display:flex;flex-direction:column}
+#learning-app #student-mode-cards>div:nth-child(2)>div:first-child:not([hidden]){flex:1 1 0!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;background:var(--w-soft)!important}
+#learning-app #card-image-container img{object-fit:contain!important;object-position:center!important}
+#learning-app #student-mode-cards>div:nth-child(2)>.p-6{flex:none;padding:9px!important;gap:7px!important}
+#learning-app #student-mode-cards #card-word{font-size:clamp(26px,8vw,40px)!important;line-height:1.15!important;color:var(--ab-ink)!important;font-weight:750!important;overflow-wrap:anywhere}
+#learning-app #card-translation{font-size:clamp(14px,4.5vw,19px)!important;font-weight:650!important}
+#learning-app #card-word+button{min-height:38px;min-width:38px;padding:5px!important}
+#learning-app #card-study-tabs button{font-weight:650!important;color:var(--w-accent);background:var(--w-soft);border-color:transparent;min-height:36px}
+#learning-app #card-study-tabs button[aria-pressed=true]{background:var(--w-accent);color:white}
+#learning-app #student-mode-cards.ab-study-example>div:nth-child(2)>.p-6{flex:1 1 0!important;min-height:0!important;overflow:auto!important}
+#learning-app #student-mode-cards .ab-study-sentence{background:var(--w-soft);border:none;padding:8px!important}
+#learning-app #student-mode-cards #card-examples-container .ab-study-en{color:var(--ab-ink);font-weight:750;font-size:clamp(20px,6vw,34px)!important}
+#learning-app #student-mode-cards .border-t{margin:0!important;padding-top:5px!important;flex:none}
+#learning-app #student-mode-cards .border-t button{min-height:40px;font-weight:650!important}
+#learning-app #student-mode-grid.flex{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;gap:5px}
+#learning-app #student-mode-grid>div:first-child{position:static!important;padding:4px!important;margin:0!important;flex:none}
+#learning-app #grid-content-container{display:flex;flex-direction:column;flex:1 1 0;min-height:0!important;padding:0!important;gap:6px;overflow:hidden!important}
+#learning-app #grid-content-container>div.grid{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:minmax(0,1fr);height:auto!important;gap:7px!important;margin:0!important;align-items:stretch!important}
+#learning-app:not(.grid-root) #grid-content-container>div.grid>div{min-height:0;padding:5px!important;gap:3px!important;overflow:hidden;justify-content:center}
+#learning-app:not(.grid-root) #grid-content-container>div.grid>div>div:first-child{flex:1 1 0!important;min-height:28px;width:100%!important;height:auto!important;border:0;background:var(--w-soft)}
+#learning-app #grid-content-container img{object-fit:contain!important}
+#learning-app #grid-content-container h4{font-size:clamp(14px,4.5vw,20px)!important;white-space:normal!important;overflow-wrap:anywhere;margin:0!important;line-height:1.1}
+#learning-app #grid-content-container span.truncate{white-space:normal!important;line-height:1.2;font-size:12px!important;padding:2px 4px!important}
+#learning-app:not(.grid-root) #grid-content-container button{min-height:34px;margin:0!important;padding:3px!important}
+.ab624-page-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;padding:3px 0;color:var(--w-accent);font-weight:650}
+.ab624-page-nav button{background:var(--w-soft);color:var(--w-accent);border:0;border-radius:11px;min-height:40px;padding:6px 16px;font:inherit}
+.ab624-page-nav button:last-child{background:var(--w-accent);color:white}.ab624-page-nav button:disabled{opacity:.38}
+#learning-app #student-mode-rule.flex{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow:auto!important;padding:0!important;justify-content:flex-start!important}
+#learning-app #student-mode-rule>div:not(.hidden){flex:none;max-width:640px!important}
+#learning-app #student-mode-rule>div>div:first-child{background:var(--w-soft)!important;color:var(--w-accent)!important;padding:8px!important}
+#learning-app #student-mode-rule>div>div:nth-child(2){display:block!important;padding:7px!important}
+#learning-app #student-mode-rule [data-ab624-hidden]{display:none!important}
+#learning-app #student-mode-rule .ab624-page-nav{padding:5px 9px}
+#learning-app #student-mode-rule .space-y-2>div{font-size:14px!important;padding:8px!important}
+#learning-app #student-mode-rule .space-y-2>div span{font-size:inherit!important}
+#learning-app #student-mode-rule .space-y-2>*+*{margin-top:5px!important}
+#learning-app #student-mode-rule .p-3{padding:7px!important}
+#learning-app :is(#ab-verb-panel,#ab-adj-panel){background:var(--ab-paper);border-color:var(--ab-border);box-shadow:none;border-radius:17px;max-width:640px}
+#learning-app :is(.ab-v-visual,.ab-a-visual,.ab-v-result,.ab-a-result){background:var(--w-soft)!important;border-color:transparent!important}
+#learning-app :is(#ab-v-word,#ab-a-word,#ab-a-pair-title){color:var(--w-accent)!important;font-weight:750!important}
+#learning-app :is(#ab-verb-panel,#ab-adj-panel) button[aria-pressed=true]{background:var(--w-accent)!important;border-color:var(--w-accent)!important;color:white!important}
+#learning-app :is(#ab-v-sentence,#ab-a-sentence,#ab-a-pair-en){font-weight:750!important;color:var(--ab-ink)}
+#learning-app :is(#ab-v-translation,#ab-a-translation,#ab-a-pair-ar){font-weight:600!important}
+#learning-app #student-mode-audio>div{border-color:var(--ab-border);max-width:640px!important}
+#learning-app #student-mode-audio>div>div:first-child{background:var(--w-soft);color:var(--w-accent)}
+#ab-ir-view{--ir-accent:#a56823;--ir-soft:#fff0db;background:var(--ab-bg);color:var(--ab-ink)}
+#ab-ir-view h1{color:var(--ir-accent);font-weight:750}
+#ab-ir-view .ir-shell{max-width:720px;gap:6px}
+#ab-ir-view .ir-tabs{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#ab-ir-view .ir-tabs button{font-size:clamp(10px,3vw,14px);font-weight:650;background:var(--ir-soft);color:var(--ir-accent);border-color:transparent;box-shadow:none}
+#ab-ir-view .ir-tabs button[aria-pressed=true],#ab-ir-view .ir-primary{background:var(--ir-accent);color:white;border-color:var(--ir-accent)}
+#ab-ir-view main{border-color:var(--ab-border);border-radius:17px;gap:6px;overflow:auto}
+#ab-ir-view .ir-forms button{font-weight:750;font-size:clamp(14px,4.4vw,22px)}
+#ab-ir-view .ir-example-panel{min-height:0;gap:6px;padding:9px 7px}
+#ab-ir-view .ir-example-en{font-weight:750}
+#ab-ir-view .ir-voice-status:empty{min-height:0;height:0;line-height:0}
+#ab-ir-view button{font-weight:650}
+@media(min-height:780px){#learning-app #student-mode-cards>div:nth-child(2)>.p-6{padding:13px!important;gap:9px!important}#learning-app #card-study-tabs button{min-height:42px}}
+@media(max-height:620px){#learning-app #student-view{gap:4px!important;padding:3px 7px!important}#learning-app #student-mode-cards>div:nth-child(2)>.p-6{padding:4px 6px!important;gap:3px!important}#learning-app #student-mode-cards #card-word{font-size:25px!important}#learning-app #card-study-tabs button{min-height:30px}#learning-app #student-mode-cards .border-t button{min-height:34px}#ab-ir-view .ir-shell,#ab-ir-view main{gap:3px}#ab-ir-view .ir-example-panel{padding:5px;gap:3px}}
+/* Exception for very short viewports: no clipping of controls or educational text. */
+@media(max-height:460px){#learning-app:has(#student-mode-rule.flex) main{overflow:auto!important}#learning-app #student-mode-cards.ab-study-example>div:nth-child(2)>.p-6{overflow:auto!important}#learning-app #student-mode-cards>div:nth-child(2)>div:first-child:not([hidden]){min-height:55px!important}#learning-app #student-mode-cards.flex{overflow:auto!important}#learning-app #student-mode-cards>div:nth-child(2){max-height:none!important;flex:1 0 auto!important}}
+#learning-app #ab-word-home #app-title{font-size:clamp(13px,3.8vw,20px)!important;font-weight:750!important}
+#learning-app #grid-content-container .ab624-page-nav button{flex:1;max-width:44%;min-height:40px!important;padding:6px 12px!important}
+#learning-app #card-current-index{unicode-bidi:isolate}
+#learning-app #student-mode-cards div:has(> #card-current-index){direction:ltr}
+#ab-ir-view footer b{direction:ltr;unicode-bidi:isolate}
+@media(max-width:350px){#learning-app #ab-word-home #app-title{font-size:12px!important}}
+
+</style>
+<script id="ab-v624-word-pages">
+(()=>{'use strict';
+const states=new WeakMap();
+window.ab624RulePages=function(){
+ for(const id of ['rule-verbs-content','rule-adj-content']){
+ const panel=document.getElementById(id);if(!panel)continue;
+ const body=panel.children[1];if(!body)continue;const pages=Array.from(body.children);if(pages.length<2)continue;
+ if(states.has(panel)){states.get(panel)(0);continue;}
+ let page=0;const nav=document.createElement('nav');nav.className='ab624-page-nav';nav.setAttribute('aria-label','صفحات القاعدة');
+ const prev=document.createElement('button'),next=document.createElement('button'),num=document.createElement('span');prev.type=next.type='button';prev.textContent='السابق';next.textContent='التالي';num.dir='ltr';num.setAttribute('aria-live','polite');nav.append(prev,num,next);panel.append(nav);
+ function draw(i){page=Math.max(0,Math.min(pages.length-1,i));pages.forEach((el,j)=>el.toggleAttribute('data-ab624-hidden',j!==page));num.textContent=(page+1)+' / '+pages.length;prev.disabled=page===0;next.disabled=page===pages.length-1;}
+ prev.onclick=()=>draw(page-1);next.onclick=()=>draw(page+1);states.set(panel,draw);draw(0);
+ }
+};
+let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const app=document.getElementById('learning-app');if(app&&!app.classList.contains('hidden')&&activeStudentMode==='grid'&&activeGridCategory!==null)renderGridView()},150)});
+})();
+
+</script>
