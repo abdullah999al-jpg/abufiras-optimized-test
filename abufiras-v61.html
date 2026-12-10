@@ -818,7 +818,32 @@ html[data-ab-theme=dark] #abr-view .un6541-tiles button{--tile-bg:#362c50;--tile
 #abr-view:has(main[data-review-page=unified-quiz]) .abr-wrap header h1,#abr-view:has(main[data-review-page=unified-sub]) .abr-wrap header h1{color:var(--un-ink)!important}
 #home-view.v61-ready .v61-nav .v61-test{color:var(--accent)!important;background:var(--hero)!important}
 @media(min-height:660px) and (max-width:600px){#abr-view .abr-wrap main[data-review-page=overview] .abr-menu button[data-review-tone]{min-height:clamp(100px,17dvh,147px)!important}#abr-view .un6541-tiles button{min-height:58px!important}#abr-view .un6541-tiles button[data-skill=mixed]{min-height:42px!important}}
-</style><style id="ab6541-final-contrast">html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=unified-quiz] .un6541-segments button:not([aria-pressed=true]){color:#e2d8ff!important;background:#292636!important;border-color:#615674!important}html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=unified-quiz] .un6541-segments button[aria-pressed=true]{color:#fff!important;background:#6952b5!important}</style></head>
+</style><style id="ab6541-final-contrast">html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=unified-quiz] .un6541-segments button:not([aria-pressed=true]){color:#e2d8ff!important;background:#292636!important;border-color:#615674!important}html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=unified-quiz] .un6541-segments button[aria-pressed=true]{color:#fff!important;background:#6952b5!important}</style><style id="ab6543-review-polish">
+/* ضبط صفحة المراجعة الذكية: رفع الفلاتر للأعلى مع تكبير بطاقات الأقسام الأربعة */
+#abr-view .abr-wrap main[data-review-page=overview]{padding-top:6px!important;gap:5px!important}
+#abr-view .abr-wrap main[data-review-page=overview]>select:first-of-type{margin-bottom:-1px!important;min-height:38px!important;padding:5px 14px!important;font-size:15px!important;font-weight:900!important;border-radius:16px!important;border:1.5px solid #d7d2e6!important;box-shadow:0 1px 0 rgba(105,82,181,.05) inset}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-settings{gap:8px!important;align-items:start!important;margin-top:-2px!important;margin-bottom:2px!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-settings label{font-size:12px!important;font-weight:900!important;color:var(--rv-muted,#514094)!important;gap:2px!important;line-height:1.1!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-settings select{min-height:38px!important;padding:5px 12px!important;font-size:15px!important;font-weight:900!important;border-radius:16px!important;border:1.5px solid #d7d2e6!important;box-shadow:0 1px 0 rgba(105,82,181,.05) inset}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-menu{gap:12px!important;margin-top:2px!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-menu button[data-review-tone]{min-height:clamp(116px,19dvh,164px)!important;padding:14px 10px!important;gap:9px!important;border-radius:24px!important;box-shadow:0 3px 12px rgba(88,76,145,.06)!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-menu strong{font-size:clamp(19px,5.3vw,27px)!important;line-height:1.1!important;font-weight:900!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-menu small{font-size:clamp(13px,3.5vw,16px)!important;line-height:1.25!important;font-weight:700!important}
+#abr-view .abr-wrap main[data-review-page=overview] .abr-menu svg{width:clamp(36px,9vw,46px)!important;height:clamp(36px,9vw,46px)!important;stroke-width:2.1!important}
+html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=overview]>select:first-of-type,
+html[data-ab-theme=dark] #abr-view .abr-wrap main[data-review-page=overview] .abr-settings select{border-color:#5c5470!important;background:#252836!important;color:#ebe7f8!important}
+@media(max-height:650px){
+  #abr-view .abr-wrap main[data-review-page=overview]{padding-top:5px!important;gap:4px!important}
+  #abr-view .abr-wrap main[data-review-page=overview]>select:first-of-type,
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-settings select{min-height:34px!important;font-size:14px!important;padding:4px 10px!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-settings label{font-size:11px!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-menu{gap:8px!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-menu button[data-review-tone]{min-height:96px!important;padding:10px 8px!important;gap:6px!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-menu strong{font-size:clamp(16px,4.4vw,21px)!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-menu small{font-size:clamp(11px,3vw,13px)!important}
+  #abr-view .abr-wrap main[data-review-page=overview] .abr-menu svg{width:28px!important;height:28px!important}
+}
+</style></head>
 <body class="h-full flex flex-col text-slate-800 bg-slate-50 antialiased selection:bg-brand-500 selection:text-white overflow-hidden">
 
     <!-- 1. HOME VIEW -->
