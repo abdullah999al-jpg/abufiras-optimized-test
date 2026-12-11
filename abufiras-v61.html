@@ -160,7 +160,7 @@ window.addEventListener('DOMContentLoaded',()=>{if(window.AB_MEDIA_OK)return;con
 </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>منصة تعليم الإنجليزي</title>
+    <title>منصة تعليم الانجليزي</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Fredoka:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -3583,7 +3583,7 @@ function saveSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify(sessi
 function activity(force=false){if(!enabled||failed||!ready||document.hidden)return false;const now=Date.now();if(!force&&now>=lastTouch&&now-lastTouch<1000)return false;lastTouch=now;
  const today=day(),prev=readSession();const fresh=!prev||prev.day!==today||now-prev.last>=IDLE_MS||now<prev.last-60000;
  session=fresh?{last:now,day:today,seen:[]}:{last:Math.max(prev.last,now),day:today,seen:prev.seen};
- const durable=saveSession();if(fresh){send({path:PATH,title:'منصة أبو فراس التعليمية',event:false,no_session:durable});refresh();}return durable;
+ const durable=saveSession();if(fresh){send({path:PATH,title:'منصة تعليم الانجليزي',event:false,no_session:durable});refresh();}return durable;
 }
 function event(path,title,repeat=false){if(!enabled||failed)return;if(!ready||document.hidden){if(queued.length<100)queued.push({path,title,repeat});return;}const durable=activity(true);if(!session)return;if(!repeat){if(session.seen.includes(path))return;session.seen.push(path);saveSession();}send({path,title,event:true,no_session:repeat||durable});}
 function flushEvents(){const pending=queued;queued=[];pending.forEach(x=>event(x.path,x.title,x.repeat));}
@@ -4470,8 +4470,8 @@ function init(){
  const withIcon=(b,k,label)=>{b.replaceChildren(icon(k),el('span','',label));return b;};
  const oldTools=search.closest('.abux-tools');
  // Preserve original nodes and their existing event handlers.
- const title=head.querySelector('h1'), sub=head.querySelector('p');title.textContent='منصة أبو فراس التعليمية';document.title='منصة أبو فراس التعليمية';sub.textContent='Abu Firas English';sub.dir='ltr';sub.hidden=false;
- const brand=el('div','v61-brand');const brandArt=el('span','ab1301-brand-art');const brandImg=el('img');brandImg.src=window.ab1301Artwork.books;brandImg.alt='';brandArt.append(brandImg);brand.append(brandArt);const titleBox=el('div','v61-title');titleBox.append(title,sub);brand.append(titleBox);const gear=withIcon(button('',()=>showMore(),'v61-gear'),'settings','');gear.setAttribute('aria-label','الإعدادات');head.classList.add('v61-head');head.prepend(brand);head.append(gear);
+ const title=head.querySelector('h1'), sub=head.querySelector('p');title.textContent='منصة تعليم الانجليزي';document.title='منصة تعليم الانجليزي';sub.remove();
+ const brand=el('div','v61-brand');const brandArt=el('span','ab1301-brand-art');const brandImg=el('img');brandImg.src=window.ab1301Artwork.books;brandImg.alt='';brandArt.append(brandImg);brand.append(brandArt);const titleBox=el('div','v61-title');titleBox.append(title);brand.append(titleBox);const gear=withIcon(button('',()=>showMore(),'v61-gear'),'settings','');gear.setAttribute('aria-label','الإعدادات');head.classList.add('v61-head');head.prepend(brand);head.append(gear);
  const searchWrap=el('div','v61-search');searchWrap.append(search);const label=search.querySelector('span');if(label)label.textContent='ابحث عن كلمة أو جملة';
  const journeyTitle=el('div','v61-section-title');journeyTitle.append(el('h2','','رحلتي التعليمية'));
  const journey=el('section','v61-journey');journey.setAttribute('aria-label','رحلتي التعليمية');
