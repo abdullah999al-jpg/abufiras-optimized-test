@@ -44,7 +44,7 @@
  function write(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}}
  function sessionMeta(meta={}){const clean=a=>[...new Set((Array.isArray(a)?a:[]).filter(v=>typeof v==='string'))];return {type:meta.type,scopes:clean(meta.scopes),skills:clean(meta.skills),dialog:Number.isSafeInteger(meta.dialog)?meta.dialog:null,sessionId:typeof meta.sessionId==='string'&&meta.sessionId.length<=240?meta.sessionId:null};}
  const dailyId=(day,kind)=>'daily:'+day+':'+kind;
- window.abLearningCore=Object.freeze({version:'6.5.5.6.8.1',status,summarize,write,sessionMeta,dailyId});
+ window.abLearningCore=Object.freeze({version:'6.5.5.5',status,summarize,write,sessionMeta,dailyId});
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
@@ -4070,7 +4070,7 @@ function init(){
  const homePaths={journey:paths.cap,daily:paths.calendar,free:'M12 7C9 4 5 4 2 5v15c4-1 7-1 10 2 3-3 6-3 10-2V5c-3-1-7-1-10 2v15',skills:'M4 14v-3a8 8 0 0 1 16 0v3M4 13H2v6h5v-6H4m16 0h2v6h-5v-6h3M9 22h6',review:'M12 4C8 0 3 4 5 8c-4 2-4 7 0 9-1 4 4 6 7 3 3 3 8 1 7-3 4-2 4-7 0-9 2-4-3-8-7-4v16M5 8l3 2m11-2-3 2M5 17l3-3m11 3-3-3',ach:'M8 3h8v7a4 4 0 0 1-8 0V3M8 5H3v3a5 5 0 0 0 5 5m8-8h5v3a5 5 0 0 1-5 5M12 14v5m-5 2h10',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M15 15l6 6',verb:'M13 2 4 13h7l-1 9 10-13h-8z',adj:'M12 3l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',conv:'M3 4h18v13H9l-6 4z M7 9h10m-10 4h7',ir:'M4 7h15l-4-4m4 4-4 4M20 17H5l4-4m-4 4 4 4',rule:'M5 3h14v18H5z M8 8h8m-8 4h8m-8 4h5'};Object.assign(paths,homePaths);
  const mainGrid=el('section','ab6544-main-grid');mainGrid.setAttribute('aria-label','الأقسام الرئيسية');const freeDialog=el('dialog','ab6544-free-dialog');freeDialog.setAttribute('aria-label','التعلم الحر');const freeHead=el('header','ab6544-free-head');const freeTitle=el('h2','','التعلم الحر');freeHead.append(freeTitle,button('رجوع',()=>freeDialog.close(),'ab6544-back'));const freeGrid=el('div','ab6544-free-grid');freeDialog.append(freeHead,freeGrid);h.append(freeDialog);
  function card6544(parent,key,ar,en,go,tone=key){const b=button('',go,'ab6544-card');b.dataset.tone=tone;b.dataset.route=key;b.setAttribute('aria-label',ar);const ico=el('span','ab6544-ico');ico.append(icon(key));const copy=el('span','ab6544-copy');copy.append(el('strong','',ar),el('small','',en));b.append(ico,copy);parent.append(b);return b;}
- function openFree6544(rules=false){freeTitle.textContent=rules?'القواعد':'التعلم الحر';freeGrid.replaceChildren();const launch=fn=>()=>{freeDialog.close();fn();};if(rules){card6544(freeGrid,'verb','قاعدة الأفعال','Verb Grammar',launch(()=>openQuickRuleModal('verbs')),'daily');card6544(freeGrid,'adj','قاعدة الصفات','Adjective Grammar',launch(()=>openQuickRuleModal('adjectives')),'daily');card6544(freeGrid,'ir','قواعد الأفعال الشاذة','Irregular Grammar',launch(()=>{window.abIrOpen();document.querySelector('#ab-ir-view [data-ir-tab=rules]')?.click();}),'daily');freeGrid.append(button('التعلم الحر',()=>openFree6544(false),'ab6544-back'));}else{for(const [key,ar,en,node] of [['verb','الأفعال اليومية','Daily Verbs',verbs],['adj','الصفات','Adjectives',adj],['conv','المحادثات','Conversations',conv],['ir','الأفعال الشاذة','Irregular Verbs',ir]])card6544(freeGrid,key,ar,en,launch(()=>{(node.matches('button')?node:node.querySelector('button')).click();if(key==='verb'||key==='adj')switchStudentMode('cards');}),'daily');card6544(freeGrid,'rule','القواعد','Grammar',()=>openFree6544(true),'daily');}if(!freeDialog.open)freeDialog.showModal();}
+ function openFree6544(rules=false){freeTitle.textContent=rules?'القواعد':'التعلم الحر';freeGrid.replaceChildren();const launch=fn=>()=>{freeDialog.close();fn();};if(rules){card6544(freeGrid,'verb','قاعدة الأفعال','Verb Grammar',launch(()=>openQuickRuleModal('verbs')),'free');card6544(freeGrid,'adj','قاعدة الصفات','Adjective Grammar',launch(()=>openQuickRuleModal('adjectives')),'free');card6544(freeGrid,'ir','قواعد الأفعال الشاذة','Irregular Grammar',launch(()=>{window.abIrOpen();document.querySelector('#ab-ir-view [data-ir-tab=rules]')?.click();}),'free');freeGrid.append(button('التعلم الحر',()=>openFree6544(false),'ab6544-back'));}else{for(const [key,ar,en,node] of [['verb','الأفعال اليومية','Daily Verbs',verbs],['adj','الصفات','Adjectives',adj],['conv','المحادثات','Conversations',conv],['ir','الأفعال الشاذة','Irregular Verbs',ir]])card6544(freeGrid,key,ar,en,launch(()=>{(node.matches('button')?node:node.querySelector('button')).click();}),'free');card6544(freeGrid,'rule','القواعد','Grammar',()=>openFree6544(true),'free');}if(!freeDialog.open)freeDialog.showModal();}
  card6544(mainGrid,'journey','رحلتي التعليمية','Learning Journey',()=>api.open());const dailyCard=card6544(mainGrid,'daily','مهمة اليوم','Daily Mission',()=>api.daily.open());card6544(mainGrid,'free','التعلم الحر','Free Learning',()=>openFree6544());card6544(mainGrid,'skills','المهارات اللغوية','Language Skills',()=>api.skills.open());card6544(mainGrid,'review','المراجعة الذكية','Smart Review',()=>window.abReviewOpen());card6544(mainGrid,'ach','إنجازاتي','Achievements',()=>window.abAchievementsOpen());m.insertBefore(mainGrid,g);
  const searchNav=withIcon(button('',()=>search.click()),'search','البحث');withIcon(more,'settings','الإعدادات');nav.replaceChildren(searchNav,homeBtn,more);gear.hidden=true;h.classList.add('ab6544-ready');
 
@@ -5101,7 +5101,7 @@ html[data-ab-theme="dark"] #learning-app #student-view :is(.bg-brand-600,.abq-pr
 let queued=false,active=false;const cache=new Map();let inlineCss='';
 function processInline(e){if(e.nodeType!==1)return;if(e.hasAttribute('style')){const d=decls(e.style,true);if(d){let id=cache.get(d);if(!id){id=String(cache.size+1);cache.set(d,id);inlineCss+=`html[data-ab-theme="dark"] [data-ab-night-inline="${id}"]{${d}}\n`;}if(e.getAttribute('data-ab-night-inline')!==id)e.setAttribute('data-ab-night-inline',id);}else e.removeAttribute('data-ab-night-inline');}else e.removeAttribute('data-ab-night-inline');}
 function flushInline(){if(inline.textContent!==inlineCss)inline.textContent=inlineCss;}
-function rebuild(){queued=false;if(!active)return;let css='';for(const sheet of document.styleSheets){if(sheet.ownerNode===style||sheet.ownerNode===inline)continue;try{css+=rules(sheet.cssRules);}catch(_){}}style.textContent=css+manual;document.body.append(style,inline);flushInline();}
+function rebuild(){queued=false;if(!active)return;let css='';for(const sheet of document.styleSheets){if(sheet.ownerNode===style||sheet.ownerNode===inline||sheet.ownerNode?.id==="ab6682-unified-free-palette")continue;try{css+=rules(sheet.cssRules);}catch(_){}}style.textContent=css+manual;document.body.append(style,inline);flushInline();}
 function queue(){if(!queued&&active){queued=true;requestAnimationFrame(rebuild);}}
 function set(dark,persist=true){active=!!dark;const value=active?'dark':'light';root.dataset.abTheme=value;document.getElementById('home-view')?.classList.toggle('v61-night',active);if(persist)try{if(localStorage.getItem(key)!==value)localStorage.setItem(key,value);}catch(_){}if(active){document.querySelectorAll('[style],[data-ab-night-inline]').forEach(processInline);rebuild();}else{style.remove();inline.remove();style.textContent='';inline.textContent='';cache.clear();inlineCss='';document.querySelectorAll('[data-ab-night-inline]').forEach(e=>e.removeAttribute('data-ab-night-inline'));}const b=document.querySelector('[data-ab-global-theme]');if(b){b.textContent=active?'الوضع الفاتح للمنصة':'الوضع الليلي للمنصة';b.setAttribute('aria-pressed',String(active));}document.dispatchEvent(new CustomEvent('ab-theme-change',{detail:{dark:active}}));}
 window.abSetGlobalTheme=set;window.abGlobalTheme=()=>root.dataset.abTheme==='dark';
@@ -5122,4 +5122,49 @@ window.addEventListener('load',queue);window.addEventListener('storage',e=>{if(e
 html[data-ab-theme=dark] #ab-journey-view .ab664-diagnostic-reason{background:#49372b!important;color:#ffd7a5!important;}
 @media(max-height:650px){#ab-journey-view .abj-body[data-view=list] .ab663-path-row,#ab-journey-view .abj-body[data-view=list] .ab663-path-card{min-height:56px;}}
 #ab-journey-view .abj-body[data-view=list] .ab663-path-row:has(+ .ab6221-list-nav):before{display:none!important}
+</style>
+
+<style id="ab6682-unified-free-palette">
+/* V6.5.5.6.8.2: free-learning palette only, matched to effective Daily Verbs values. */
+html #learning-app[data-ab624-category=verbs]{--w-accent:#6552b0!important;--w-deep:#493881!important;--w-soft:#eae5f8!important;--w-mid:#e4dcf5!important;--w-border:#ded9ed!important;--w-canvas:#F7F9FE!important}
+html #learning-app[data-ab624-category=adjectives]{--w-accent:#6552b0!important;--w-deep:#493881!important;--w-soft:#eae5f8!important;--w-mid:#e4dcf5!important;--w-border:#ded9ed!important;--w-canvas:#F7F9FE!important}
+html #conv-view{--cv-accent:#6552b0!important;--cv-deep:#493881!important;--cv-soft:#eae5f8!important;--cv-mid:#e4dcf5!important;--cv-border:#ded9ed!important;--cv-canvas:#F7F9FE!important}
+html #ab-ir-view{--ir-accent:#6552b0!important;--ir-deep:#493881!important;--ir-soft:#eae5f8!important;--ir-mid:#e4dcf5!important;--ir-border:#ded9ed!important;--ir-canvas:#F7F9FE!important}
+html #abr-view[data-ab6241-origin=irregular]{--ir-accent:#6552b0!important;--ir-deep:#493881!important;--ir-soft:#eae5f8!important;--ir-mid:#e4dcf5!important;--ir-border:#ded9ed!important;--ir-canvas:#F7F9FE!important}
+html #quick-rule-modal{--g-accent:#6552b0!important;--g-deep:#493881!important;--g-soft:#eae5f8!important;--g-mid:#e4dcf5!important;--g-border:#ded9ed!important;--g-canvas:#F7F9FE!important}
+html #quick-rule-modal[data-ab626-category=adj]{--g-accent:#6552b0!important;--g-deep:#493881!important;--g-soft:#eae5f8!important;--g-mid:#e4dcf5!important;--g-border:#ded9ed!important;--g-canvas:#F7F9FE!important}
+html #conv-view .abq-root{--ev-accent:#6552b0!important;--ev-deep:#493881!important;--ev-soft:#eae5f8!important;--ev-border:#ded9ed!important;--ev-bg:#F7F9FE!important}
+html #abr-view[data-ab6241-origin=irregular]{--ev-accent:#6552b0!important;--ev-deep:#493881!important;--ev-soft:#eae5f8!important;--ev-border:#ded9ed!important;--ev-bg:#F7F9FE!important}
+html #conv-view{--cv-text:#243047!important}
+html #quick-rule-modal{--g-paper:#ffffff!important}
+html #ab-ir-view .ir-tone-0{--ir-ink:#493881!important;--ir-bg:#eae5f8!important}
+html #ab-ir-view .ir-tone-1{--ir-ink:#493881!important;--ir-bg:#e4dcf5!important}
+html #ab-ir-view .ir-tone-2{--ir-ink:#493881!important;--ir-bg:#ded9ed!important}
+html #ab-ir-view .ir-tabs button[aria-pressed=true]{background:var(--ir-accent)!important;color:#fff!important;border-color:var(--ir-accent)!important}
+html #ab-ir-view .ab626-ir-rule .ir-example{background:#fff!important}
+html[data-ab-theme="dark"] #learning-app[data-ab624-category=verbs]{--w-accent:#3959a1!important;--w-deep:#aec5ff!important;--w-soft:#222e49!important;--w-mid:#2b3b5d!important;--w-border:#3e5278!important;--w-canvas:#171e30!important}
+html[data-ab-theme="dark"] #learning-app[data-ab624-category=adjectives]{--w-accent:#3959a1!important;--w-deep:#aec5ff!important;--w-soft:#222e49!important;--w-mid:#2b3b5d!important;--w-border:#3e5278!important;--w-canvas:#171e30!important}
+html[data-ab-theme="dark"] #conv-view{--cv-accent:#3959a1!important;--cv-deep:#aec5ff!important;--cv-soft:#222e49!important;--cv-mid:#2b3b5d!important;--cv-border:#3e5278!important;--cv-canvas:#171e30!important}
+html[data-ab-theme="dark"] #ab-ir-view{--ir-accent:#3959a1!important;--ir-deep:#aec5ff!important;--ir-soft:#222e49!important;--ir-mid:#2b3b5d!important;--ir-border:#3e5278!important;--ir-canvas:#171e30!important}
+html[data-ab-theme="dark"] #abr-view[data-ab6241-origin=irregular]{--ir-accent:#3959a1!important;--ir-deep:#aec5ff!important;--ir-soft:#222e49!important;--ir-mid:#2b3b5d!important;--ir-border:#3e5278!important;--ir-canvas:#171e30!important}
+html[data-ab-theme="dark"] #quick-rule-modal{--g-accent:#3959a1!important;--g-deep:#aec5ff!important;--g-soft:#222e49!important;--g-mid:#2b3b5d!important;--g-border:#3e5278!important;--g-canvas:#171e30!important}
+html[data-ab-theme="dark"] #quick-rule-modal[data-ab626-category=adj]{--g-accent:#3959a1!important;--g-deep:#aec5ff!important;--g-soft:#222e49!important;--g-mid:#2b3b5d!important;--g-border:#3e5278!important;--g-canvas:#171e30!important}
+html[data-ab-theme="dark"] #conv-view .abq-root{--ev-accent:#3959a1!important;--ev-deep:#aec5ff!important;--ev-soft:#222e49!important;--ev-border:#3e5278!important;--ev-bg:#171e30!important}
+html[data-ab-theme="dark"] #abr-view[data-ab6241-origin=irregular]{--ev-accent:#3959a1!important;--ev-deep:#aec5ff!important;--ev-soft:#222e49!important;--ev-border:#3e5278!important;--ev-bg:#171e30!important}
+html[data-ab-theme="dark"] #conv-view{--cv-text:#f0eff6!important}
+html[data-ab-theme="dark"] #quick-rule-modal{--g-paper:#252836!important}
+html[data-ab-theme="dark"] #ab-ir-view .ir-tone-0{--ir-ink:#aec5ff!important;--ir-bg:#222e49!important}
+html[data-ab-theme="dark"] #ab-ir-view .ir-tone-1{--ir-ink:#aec5ff!important;--ir-bg:#2b3b5d!important}
+html[data-ab-theme="dark"] #ab-ir-view .ir-tone-2{--ir-ink:#aec5ff!important;--ir-bg:#3e5278!important}
+html[data-ab-theme="dark"] #ab-ir-view .ir-tabs button[aria-pressed=true]{background:var(--ir-accent)!important;color:#fff!important;border-color:var(--ir-accent)!important}
+html[data-ab-theme="dark"] #ab-ir-view .ab626-ir-rule .ir-example{background:#252836!important}
+html #ab-ir-view{color:var(--ir-deep)!important}
+html #conv-view{background:var(--cv-canvas)!important}
+html #conv-view :is(.cv5-speaker,.cv5-live,.ab625-filter,.cven){color:var(--cv-deep)!important}
+html #conv-view .cv5-tabs button[aria-pressed=true]{background:var(--cv-accent)!important;color:#fff!important;border-color:var(--cv-accent)!important}
+html #learning-app #student-view #ab-student-tabs button.bg-white{background:var(--w-accent)!important;color:white!important}
+html #learning-app #student-view #ab-student-tabs button:not(.bg-white){color:var(--w-deep)!important}
+html #home-view.ab6544-ready .ab6544-free-grid .ab6544-card{--c:#493881;--bgc:#eae5f8;}
+html[data-ab-theme="dark"] #home-view.ab6544-ready .ab6544-free-grid .ab6544-card{--c:#aec5ff;--bgc:#222e49;}
+
 </style>
