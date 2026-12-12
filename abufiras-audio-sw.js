@@ -3,7 +3,7 @@ const CACHE='abufiras-recordings-v2';
 const BASE=new URL('./',self.location.href);
 self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
-const matches=url=>url.origin===BASE.origin&&url.pathname.startsWith(BASE.pathname+'audio/')&&/^[a-f0-9]{24}\.mp3$/.test(url.pathname.slice((BASE.pathname+'audio/').length));
+const matches=url=>url.origin===BASE.origin&&url.pathname.startsWith(BASE.pathname+'audio/')&&/^(?:new-)?[a-f0-9]{24}\.mp3$/.test(url.pathname.slice((BASE.pathname+'audio/').length));
 const tasks=new Map();
 async function complete(url){
  const cache=await caches.open(CACHE);const hit=await cache.match(url);if(hit)return hit;
