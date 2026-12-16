@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" class="h-full bg-slate-50">
 <head>
-<meta name="abufiras-release" content="6.5.5.6.14">
+<meta name="abufiras-release" content="6.5.5.6.14.1">
 <script id="ab-v6281-theme-init">try{document.documentElement.dataset.abTheme=localStorage.getItem("abufiras_home_theme_v1")==="dark"?"dark":"light";}catch(_){document.documentElement.dataset.abTheme="light";}
 window.abPlatformRelease=Object.freeze({version:document.querySelector('meta[name="abufiras-release"]').content});</script>
 <style>html[data-ab-theme="dark"]{color-scheme:dark;background:#191b27}html[data-ab-theme="dark"] body{background:#191b27}</style>
@@ -5886,16 +5886,37 @@ html #ach-view#ach-view .ach-detail-filters :is(input,select),html #ach-view#ach
 <!-- V6.5.5.6.11.2: persistent achievement rewards; presentation retained -->
 
 <style id="fh-brand-v1">
-/* V6.5.5.6.14 — First Hello; visual identity only. */
-#home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{direction:ltr;gap:clamp(7px,2.1vw,13px);background:linear-gradient(135deg,#8e73d2,#504091 80%)!important}
-#home-view.abux-home.v61-ready.ab6544-ready .v61-title{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;text-align:center!important;direction:ltr}
-#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{display:block;font-family:Fredoka,system-ui,sans-serif!important;font-size:clamp(23px,7.3vw,40px)!important;font-weight:700!important;line-height:1.07!important;letter-spacing:-.025em;white-space:nowrap!important;direction:ltr;color:#fff!important;margin:0!important;text-shadow:0 2px 3px #27174c55}
+/* V6.5.5.6.14.1 — Approved First Hello banner. Home branding only. */
+#home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{
+ direction:ltr;position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;
+ display:grid!important;grid-template-columns:minmax(0,24%) minmax(0,1fr);align-items:center;
+ gap:clamp(8px,2.3vw,15px);padding:clamp(9px,2.8vw,19px);
+ min-height:clamp(104px,34vw,194px);border-radius:clamp(21px,5.4vw,30px);
+ background:radial-gradient(ellipse at 4% 4%,#a36cec 0%,transparent 49%),linear-gradient(145deg,#7850c4 2%,#51359d 48%,#47328c 100%)!important;
+ box-shadow:var(--p-shadow)
+}
+#home-view .v61-brand:before,#home-view .v61-brand:after{content:'';position:absolute;z-index:-1;pointer-events:none;display:block;border-radius:50%;}
+#home-view .v61-brand:before{width:130%;height:62%;left:-42%;bottom:-43%;background:linear-gradient(120deg,#aa75f1a6,#9060d466);transform:rotate(12deg)}
+#home-view .v61-brand:after{width:95%;height:71%;right:-35%;bottom:-47%;background:linear-gradient(135deg,#b380f15c,#8256dba0);transform:rotate(-21deg)}
+#home-view.abux-home.v61-ready.ab6544-ready .v61-brand>.ab1301-brand-art{
+ width:100%;height:auto;aspect-ratio:1;max-width:138px;justify-self:center;
+ border-radius:24%;padding:9%;background:linear-gradient(145deg,#d2b1ff70,#9c68ed52);box-shadow:0 5px 13px #2a1b6540;
+}
+#home-view.abux-home.v61-ready.ab6544-ready .v61-brand>.ab1301-brand-art img{width:100%;height:100%;border-radius:23%;object-fit:contain}
+#home-view.abux-home.v61-ready.ab6544-ready .v61-title{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:clamp(3px,1vw,7px);min-width:0;width:100%;text-align:center!important;direction:ltr;container-type:inline-size;
+}
+#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{
+ display:block;font-family:Fredoka,system-ui,sans-serif!important;font-size:clamp(29px,10.4vw,70px)!important;font-size:clamp(27px,17.5cqw,70px)!important;
+ font-weight:700!important;line-height:1.04!important;letter-spacing:-.04em;white-space:nowrap!important;direction:ltr;color:#fff!important;margin:0!important;text-shadow:0 3px 4px #26174f50;
+}
 #home-view .fh-wordmark .fh-hello{color:#ffd43b}
 #home-view .fh-wordmark .fh-first{color:#fff}
-#home-view .fh-short{display:inline-block;direction:ltr;font:700 clamp(11px,3vw,15px)/1.12 Fredoka,system-ui,sans-serif;color:#fff;border:1.4px solid #fff;border-radius:999px;padding:1px 14px;background:#ffffff12;white-space:nowrap}
-#home-view .fh-tagline{direction:rtl;font-family:Tajawal,system-ui,sans-serif;font-size:clamp(10px,3.25vw,16px);font-weight:800;line-height:1.25;color:#504091;background:#fff;border-radius:999px;padding:2px 10px;white-space:nowrap;max-width:100%;box-sizing:border-box}
-@media(max-height:650px){#home-view.abux-home.v61-ready.ab6544-ready .v61-title{gap:2px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{font-size:clamp(20px,6vw,29px)!important}#home-view .fh-tagline{font-size:11px;padding:1px 7px}}
-@media(max-width:330px){#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{font-size:21px!important}#home-view .fh-tagline{font-size:10px;padding-inline:5px}}
-@media(min-width:560px) and (max-height:480px){#home-view.abux-home.v61-ready.ab6544-ready .v61-title{flex-direction:row;flex-wrap:wrap;column-gap:8px;row-gap:2px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{font-size:23px!important}}
+#home-view .fh-short{display:inline-block;direction:ltr;font:700 clamp(15px,4.1vw,24px)/1.07 Fredoka,system-ui,sans-serif;color:#fff;border:2px solid #fff;border-radius:999px;padding:2px clamp(17px,5vw,32px);background:#ffffff0b;white-space:nowrap}
+#home-view .fh-tagline{direction:rtl;font-family:Tajawal,system-ui,sans-serif;font-size:clamp(13px,4.4vw,24px);font-size:clamp(12px,7.2cqw,24px);font-weight:900;line-height:1.2;color:#4f3596;background:#fff;border-radius:999px;padding:4px clamp(8px,2.5vw,17px);white-space:nowrap;max-width:100%;box-sizing:border-box;box-shadow:0 2px 5px #321d6420}
+html[data-ab-theme="dark"] #home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{background:radial-gradient(ellipse at 4% 4%,#9763dd 0%,transparent 48%),linear-gradient(145deg,#6741b2,#493185 72%,#3b286d)!important}
+@media(max-height:650px){#home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{min-height:clamp(90px,19dvh,124px);padding:8px 10px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title{gap:3px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{font-size:clamp(25px,16.6cqw,46px)!important}#home-view .fh-short{font-size:clamp(13px,3.8vw,20px);padding-block:1px}#home-view .fh-tagline{font-size:clamp(11px,6.6cqw,19px);padding-block:2px}}
+@media(max-width:330px){#home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{gap:7px;padding-inline:8px}#home-view .fh-tagline{padding-inline:6px}}
+@media(min-width:560px) and (max-height:480px){#home-view.abux-home.v61-ready.ab6544-ready .v61-head>.v61-brand{grid-template-columns:52px minmax(0,1fr);min-height:58px;padding:5px 10px;gap:9px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title{flex-direction:row;flex-wrap:wrap;column-gap:10px;row-gap:2px}#home-view.abux-home.v61-ready.ab6544-ready .v61-title h1.fh-wordmark{font-size:28px!important}#home-view .fh-short{font-size:14px;padding:1px 12px}#home-view .fh-tagline{font-size:13px;padding:2px 8px}}
 </style>
 <!-- First Hello branding update: educational engines and storage preserved. -->
